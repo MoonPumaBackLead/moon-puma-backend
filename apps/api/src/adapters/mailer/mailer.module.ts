@@ -2,9 +2,11 @@ import { Module } from '@nestjs/common';
 import { MailerModule } from '@nestjs-modules/mailer';
 
 import { MailerService } from './mailer.service';
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
+    ConfigModule,
     MailerModule.forRoot({
       transport: {
         service: 'gmail',

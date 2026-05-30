@@ -1,25 +1,28 @@
 import { Injectable } from '@nestjs/common';
 import { MailerService as NestMailerService } from '@nestjs-modules/mailer';
-import * as process from 'node:process';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class MailerService {
-  constructor(private readonly mailerService: NestMailerService) {}
+  constructor(
+    private readonly config: ConfigService,
+    private readonly mailerService: NestMailerService,
+  ) {}
 
-  async sendEmailWithConfirmationLink(targetEmail: string, code: string, type: string) {
+  async sendEmailWithConfirmationLink(targetEmail: string, code: string) {
     await this.mailerService.sendMail({
       to: targetEmail,
 
       subject: 'Email confirmation',
 
-      html: this.emailConfirmationMailTemplate(code, type),
+      html: this.emailConfirmationMailTemplate(code),
     });
   }
 
-  private emailConfirmationMailTemplate(code: string, queryParam: string): string {
+  private emailConfirmationMailTemplate(code: string): string {
     return `<h1>Confirmation code</h1>
  <p>To finish confirmation please follow the link below:
-     <a href='${process.env.CURRENT_URL}?${queryParam}=${code}'>Confirmation code</a>
+     <a href='${this.config.get('CURRENT_URL')}/confirm?code=${code}'>Confirmation link</a>
  </p>`;
   }
 }

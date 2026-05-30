@@ -1,4 +1,10 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { buildAuthResponse } from '@/apps/api/src/auth/utils/build-auth-response';
 import { UsersRepository } from '@/apps/api/src/users/users.repository';
 import * as bcrypt from 'bcryptjs';
@@ -6,6 +12,9 @@ import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from '@/apps/api/src/auth/dto/login.dto';
 import { RegisterDto } from '@/apps/api/src/auth/dto/register.dto';
 import { MailerService } from '../adapters/mailer/mailer.service';
+import { v4 as uuid } from 'uuid';
+import { addOneDay } from '@/apps/api/src/helpers/date.helper';
+import { ConfirmationData } from '@/libs/prisma';
 
 //Максим
 // сгенерить код подтверждения
@@ -69,11 +78,29 @@ export class AuthService {
       throw new ConflictException('Email or login already in use');
     }
     const passwordHash = await bcrypt.hash(password, 10);
+    const confirmationCode = uuid();
     const newUser = await this.usersRepository.createUser({
       login: username,
       email,
       passwordHash,
+      confirmationCode,
+      expiredAt: addOneDay(new Date()),
     });
+    await this.mailerService.sendEmailWithConfirmationLink(email, confirmationCode);
     return buildAuthResponse(newUser, this.jwtService);
+  }
+
+  async confirm(code: string): Promise<AuthResponse> {
+    const confData: ConfirmationData | null = await this.usersRepository.findConfirmationData(code);
+    if (!confData) {
+      throw new NotFoundException('No such code');
+    }
+    if (confData.isVerified) {
+      throw new BadRequestException('Already confirmed');
+    }
+    if (new Date().getTime() > confData.expiredAt.getTime()) {
+      throw new BadRequestException('Code expired');
+    }
+    return await this.usersRepository.setToConfirmed(confData.userId!);
   }
 }
