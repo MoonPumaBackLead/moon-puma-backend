@@ -27,16 +27,52 @@ export class UsersRepository {
     });
   }
 
-  findAll() {
-    return this.prisma.user.findMany();
-  }
 
-  findOne(id: string) {
-    return this.prisma.user.findFirst({
-      where: { id },
+  findConfirmationDataByRecoveryCode(recoveryCode: string) {
+    return this.prisma.confirmationData.findFirst({
+      where: { recoveryCode },
+      select: { userId: true, recoveryExpiredAt: true },
     });
   }
 
+  async updatePassword(userId: string, passwordHash: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        passwordHash,
+        confirmationData: {
+          update: {
+            recoveryCode: null,
+            recoveryExpiredAt: new Date(0),
+          },
+        },
+      },
+    });
+  }
+
+  async updateRecoveryCode(email: string, code: string, expiredData: Date) {
+    await this.prisma.user.update({
+      where: { email },
+      data: {
+        confirmationData: {
+          update: {
+            recoveryCode: code,
+            recoveryExpiredAt: expiredData,
+          },
+        },
+      },
+    });
+  }
+
+  // findAll() {
+  //   return this.prisma.user.findMany();
+  // }
+  //
+  // findOne(id: string) {
+  //   return this.prisma.user.findFirst({
+  //     where: { id },
+  //   });
+  // }
   // update(id: number, updateUserDto: UpdateUserDto) {
   //   let data = {
   //     ...updateUserDto,
@@ -50,10 +86,9 @@ export class UsersRepository {
   //     data,
   //   });
   // }
-
-  remove(id: string) {
-    return this.prisma.user.delete({
-      where: { id },
-    });
-  }
+  // remove(id: string) {
+  //   return this.prisma.user.delete({
+  //     where: { id },
+  //   });
+  // }
 }

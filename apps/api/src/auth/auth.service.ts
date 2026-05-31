@@ -1,11 +1,15 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { buildAuthResponse } from '@/apps/api/src/auth/utils/build-auth-response';
 import { UsersRepository } from '@/apps/api/src/users/users.repository';
 import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from '@/apps/api/src/auth/dto/login.dto';
 import { RegisterDto } from '@/apps/api/src/auth/dto/register.dto';
+import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto';
+import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { MailerService } from '../adapters/mailer/mailer.service';
+import { DateUtil } from '@/apps/api/src/common/date.util';
+import { randomUUID } from 'node:crypto';
 
 //Максим
 // сгенерить код подтверждения
@@ -51,6 +55,10 @@ export class AuthService {
     private readonly mailerService: MailerService,
   ) {}
 
+  private async hashPassword(password: string) {
+    return await bcrypt.hash(password, 10);
+  }
+
   async login({ email, password }: LoginDto): Promise<AuthResponse> {
     const user = await this.usersRepository.findByEmailOrLogin(email, email);
     if (!user) {
@@ -63,17 +71,32 @@ export class AuthService {
     return buildAuthResponse(user, this.jwtService);
   }
 
+  async recoverPassword({ email }: RecoverPasswordDto): Promise<void> {
+    const code = randomUUID();
+    const expiredData = DateUtil.fromNowInHours(1);
+    await this.usersRepository.updateRecoveryCode(email, code, expiredData);
+    await this.mailerService.sendRecoveryPasswordLink(email, code, '/rec-password');
+  }
+
+  async changePassword({ password, code }: ChangePasswordDto): Promise<void> {
+    const confirmationData = await this.usersRepository.findConfirmationDataByRecoveryCode(code);
+    if (!confirmationData?.userId || DateUtil.isExpired(confirmationData.recoveryExpiredAt)) {
+      throw new BadRequestException('Invalid or expired recovery code');
+    }
+    const passwordHash = await this.hashPassword(password);
+    await this.usersRepository.updatePassword(confirmationData.userId, passwordHash);
+  }
+
   async register({ username, password, email }: RegisterDto): Promise<AuthResponse> {
     const existing = await this.usersRepository.findByEmailOrLogin(email, username);
     if (existing) {
       throw new ConflictException('Email or login already in use');
     }
-    const passwordHash = await bcrypt.hash(password, 10);
-    const newUser = await this.usersRepository.createUser({
-      login: username,
-      email,
-      passwordHash,
-    });
+
+    const confirmationCode = randomUUID();
+    const passwordHash = await this.hashPassword(password);
+    const newUser = await this.usersRepository.createUser({ login: username, email, passwordHash }, confirmationCode);
+    //TODO здесь явно в нашем флоу не будем юзеру отдавать токены)
     return buildAuthResponse(newUser, this.jwtService);
   }
 }
