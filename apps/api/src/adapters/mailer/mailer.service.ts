@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { MailerService as NestMailerService } from '@nestjs-modules/mailer';
-import * as process from 'node:process';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class MailerService {
-  constructor(private readonly mailerService: NestMailerService) {}
+  constructor(
+    private readonly mailerService: NestMailerService,
+    private readonly config: ConfigService,
+  ) {}
 
   async sendEmailWithConfirmationLink(targetEmail: string, code: string, type: string) {
     await this.mailerService.sendMail({
@@ -16,10 +19,28 @@ export class MailerService {
     });
   }
 
+  async sendRecoveryPasswordLink(targetEmail: string, code: string, type: string) {
+    await this.mailerService.sendMail({
+      to: targetEmail,
+      subject: 'Password recovery',
+      html: this.recoveryPasswordTemplate(code, type),
+    });
+  }
+
+  private recoveryPasswordTemplate(code: string, queryParam: string): string {
+    const baseUrl = this.config.get<string>('CURRENT_URL');
+    return `<h1>Password recovery</h1>
+ <p>We received a request to reset your password. Follow the link below to set a new one:
+     <a href='${baseUrl}?${queryParam}=${code}'>Reset password</a>
+ </p>
+ <p>If you did not request a password reset, please ignore this email.</p>`;
+  }
+
   private emailConfirmationMailTemplate(code: string, queryParam: string): string {
+    const baseUrl = this.config.get<string>('CURRENT_URL');
     return `<h1>Confirmation code</h1>
  <p>To finish confirmation please follow the link below:
-     <a href='${process.env.CURRENT_URL}?${queryParam}=${code}'>Confirmation code</a>
+     <a href='${baseUrl}?${queryParam}=${code}'>Confirmation code</a>
  </p>`;
   }
 }
