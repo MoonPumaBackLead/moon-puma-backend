@@ -72,7 +72,7 @@ export class AuthService {
     return buildAuthResponse(user, this.jwtService);
   }
 
-  async register({ username, password, email }: RegisterDto): Promise<AuthResponse> {
+  async register({ username, password, email }: RegisterDto): Promise<void> {
     const existing = await this.usersRepository.findByEmailOrLogin(email, username);
     if (existing) {
       throw new ConflictException('Email or login already in use');
@@ -86,11 +86,10 @@ export class AuthService {
       confirmationCode,
       expiredAt: addOneDay(new Date()),
     });
-    await this.mailerService.sendEmailWithConfirmationLink(email, confirmationCode);
-    return buildAuthResponse(newUser, this.jwtService);
+    await this.mailerService.sendEmailWithConfirmationLink(newUser.email, confirmationCode);
   }
 
-  async confirm(code: string): Promise<AuthResponse> {
+  async confirm(code: string): Promise<void> {
     const confData: ConfirmationData | null = await this.usersRepository.findConfirmationData(code);
     if (!confData) {
       throw new NotFoundException('No such code');
@@ -101,6 +100,6 @@ export class AuthService {
     if (new Date().getTime() > confData.expiredAt.getTime()) {
       throw new BadRequestException('Code expired');
     }
-    return await this.usersRepository.setToConfirmed(confData.userId!);
+    await this.usersRepository.setToConfirmed(confData.userId!);
   }
 }
