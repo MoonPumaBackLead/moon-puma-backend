@@ -36,7 +36,7 @@ export class AuthController {
 
   // Пока запросы летят напрямую на бэкенд, тип запроса GET
   @Get('confirm')
-  confirm(@Query('code') { code }: ConfirmationCodeDto) {
+  confirm(@Query() { code }: ConfirmationCodeDto) {
     return this.authService.confirm(code);
   }
 }
