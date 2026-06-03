@@ -9,13 +9,13 @@ export class MailerService {
     private readonly config: ConfigService,
   ) {}
 
-  async sendEmailWithConfirmationLink(targetEmail: string, code: string, type: string) {
+  async sendEmailWithConfirmationLink(targetEmail: string, code: string) {
     await this.mailerService.sendMail({
       to: targetEmail,
 
       subject: 'Email confirmation',
 
-      html: this.emailConfirmationMailTemplate(code, type),
+      html: this.emailConfirmationMailTemplate(code),
     });
   }
 
@@ -36,11 +36,10 @@ export class MailerService {
  <p>If you did not request a password reset, please ignore this email.</p>`;
   }
 
-  private emailConfirmationMailTemplate(code: string, queryParam: string): string {
-    const baseUrl = this.config.get<string>('CURRENT_URL');
+  private emailConfirmationMailTemplate(code: string): string {
     return `<h1>Confirmation code</h1>
  <p>To finish confirmation please follow the link below:
-     <a href='${baseUrl}?${queryParam}=${code}'>Confirmation code</a>
+     <a href='${this.config.get('CURRENT_URL')}/confirm?code=${code}'>Confirmation link</a>
  </p>`;
   }
 }

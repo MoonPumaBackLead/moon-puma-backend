@@ -17,21 +17,33 @@ export class UsersRepository {
     });
   }
 
+  findConfirmationData(confirmationCode: string) {
+    return this.prisma.confirmationData.findFirst({
+      where: { confirmationCode },
+    });
+  }
+
   async create(data: Prisma.UserCreateInput): Promise<User> {
     return this.prisma.user.create({ data });
   }
 
-  async createUser(data: CreateUserDto, confirmationCode: string): Promise<User> {
-    return this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({ data });
-      await tx.confirmationData.create({
-        data: {
-          userId: user.id,
-          confirmationCode,
-          isVerified: false,
+  async createUser(data: CreateUserDto): Promise<User> {
+    return this.prisma.user.create({
+      data: {
+        email: data.email,
+        login: data.login,
+        passwordHash: data.passwordHash,
+        confirmationData: {
+          create: { confirmationCode: data.confirmationCode, expiredAt: data.expiredAt, isVerified: false },
         },
-      });
-      return user;
+      },
+    });
+  }
+
+  async setToConfirmed(id: string) {
+    return this.prisma.confirmationData.update({
+      where: { userId: id },
+      data: { isVerified: true },
     });
   }
 
