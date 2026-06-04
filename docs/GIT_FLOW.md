@@ -36,11 +36,13 @@ git push origin tasks/IN-<номер>
 3. Ждём результат:
 
 **Деплой прошёл успешно:**
+
 ```
 Ставим аппрув на MR → сливаем в master
 ```
 
 **Деплой упал:**
+
 ```bash
 # Переходим в development, чиним проблему
 git checkout development

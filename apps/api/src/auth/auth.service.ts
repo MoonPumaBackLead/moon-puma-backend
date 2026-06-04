@@ -11,10 +11,12 @@ import * as bcrypt from 'bcryptjs';
 import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from '@/apps/api/src/auth/dto/login.dto';
 import { RegisterDto } from '@/apps/api/src/auth/dto/register.dto';
+import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto';
+import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { MailerService } from '../adapters/mailer/mailer.service';
 import { v4 as uuid } from 'uuid';
-import { addOneDay } from '@/apps/api/src/helpers/date.helper';
 import { ConfirmationData } from '@/libs/prisma';
+import { DateUtil } from '@/apps/api/src/common/date.util';
 
 //Максим
 // сгенерить код подтверждения
@@ -60,6 +62,10 @@ export class AuthService {
     private readonly mailerService: MailerService,
   ) {}
 
+  private async hashPassword(password: string) {
+    return await bcrypt.hash(password, 10);
+  }
+
   async login({ email, password }: LoginDto): Promise<AuthResponse> {
     const user = await this.usersRepository.findByEmailOrLogin(email, email);
     if (!user) {
@@ -72,19 +78,28 @@ export class AuthService {
     return buildAuthResponse(user, this.jwtService);
   }
 
-  async register({ username, password, email }: RegisterDto): Promise<void> {
+  async changePassword({ password, code }: ChangePasswordDto): Promise<void> {
+    const confirmationData = await this.usersRepository.findConfirmationDataByRecoveryCode(code);
+    if (!confirmationData?.userId || DateUtil.isExpired(confirmationData.recoveryExpiredAt)) {
+      throw new BadRequestException('Invalid or expired recovery code');
+    }
+    const passwordHash = await this.hashPassword(password);
+    await this.usersRepository.updatePassword(confirmationData.userId, passwordHash);
+  }
+
+  async register({ username, password, email }: RegisterDto): Promise<AuthResponse> {
     const existing = await this.usersRepository.findByEmailOrLogin(email, username);
     if (existing) {
       throw new ConflictException('Email or login already in use');
     }
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await this.hashPassword(password);
     const confirmationCode = uuid();
     const newUser = await this.usersRepository.createUser({
       login: username,
       email,
       passwordHash,
       confirmationCode,
-      expiredAt: addOneDay(new Date()),
+      expiredAt: DateUtil.fromNowInDays(1),
     });
     await this.mailerService.sendEmailWithConfirmationLink(newUser.email, confirmationCode);
   }
@@ -97,9 +112,16 @@ export class AuthService {
     if (confData.isVerified) {
       throw new BadRequestException('Already confirmed');
     }
-    if (new Date().getTime() > confData.expiredAt.getTime()) {
+    if (DateUtil.isExpired(confData.expiredAt)) {
       throw new BadRequestException('Code expired');
     }
     await this.usersRepository.setToConfirmed(confData.userId!);
+  }
+
+  async recoverPassword({ email }: RecoverPasswordDto): Promise<void> {
+    const code = uuid();
+    const expiredData = DateUtil.fromNowInHours(1);
+    await this.usersRepository.updateRecoveryCode(email, code, expiredData);
+    await this.mailerService.sendRecoveryPasswordLink(email, code, '/rec-password');
   }
 }
