@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import type { JwtPayload } from '@/libs/shared-types';
+import type { AuthUser, JwtPayload } from '@/libs/shared-types';
 import { UsersRepository } from '../../users/users.repository';
 
 @Injectable()
@@ -11,7 +11,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private readonly config: ConfigService,
     private readonly usersRepository: UsersRepository,
   ) {
-    const secret = config.get<string>('JWT_SECRET');
+    const secret = config.getOrThrow<string>('JWT_SECRET');
     if (!secret) {
       throw new Error('JWT_SECRET is not configured');
     }
@@ -22,7 +22,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: JwtPayload) {
+  async validate(payload: JwtPayload): Promise<AuthUser> {
     const user = await this.usersRepository.findById(payload.sub);
     if (!user) {
       throw new UnauthorizedException();

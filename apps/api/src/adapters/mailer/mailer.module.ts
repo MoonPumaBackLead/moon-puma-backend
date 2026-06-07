@@ -14,13 +14,13 @@ import { MailerService } from './mailer.service';
           service: 'gmail',
 
           auth: {
-            user: config.get<string>('MAILER_ADDR'),
-            pass: config.get<string>('MAILER_PASS'),
+            user: config.getOrThrow<string>('MAILER_ADDR'),
+            pass: config.getOrThrow<string>('MAILER_PASS'),
           },
         },
 
         defaults: {
-          from: `"Sendling" <${config.get<string>('MAILER_ADDR')}>`,
+          from: `"Sendling" <${config.getOrThrow<string>('MAILER_ADDR')}>`,
         },
       }),
     }),

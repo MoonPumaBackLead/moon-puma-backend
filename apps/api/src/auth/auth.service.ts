@@ -5,10 +5,8 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { buildAuthResponse } from '@/apps/api/src/auth/utils/build-auth-response';
 import { UsersRepository } from '@/apps/api/src/users/users.repository';
 import * as bcrypt from 'bcryptjs';
-import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from '@/apps/api/src/auth/dto/login.dto';
 import { RegisterDto } from '@/apps/api/src/auth/dto/register.dto';
 import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto';
@@ -17,56 +15,25 @@ import { MailerService } from '../adapters/mailer/mailer.service';
 import { v4 as uuid } from 'uuid';
 import { ConfirmationData } from '@/libs/prisma';
 import { DateUtil } from '@/apps/api/src/common/date.util';
+import { CookieData, CookieService } from '@/apps/api/src/auth/cookie.service';
+import { TokensService } from '@/apps/api/src/auth/tokens.service';
 
-//Максим
-// сгенерить код подтверждения
-// сохранить в бд
-// отправить на почту
-// пройти по ссылке -> если не expired то подтвердили юзера
-// дернуть ендпоинт и подтвердить юзера
-
-// Влад
-// дергает ручку чтобы скиинуть код -> улетает письмо на почту согласно введеному емайлу
-// на мыло прилетело письмо с кодом
-// дергает ручку присылает код и новый пароль //Максим
-
-//     // сгенерить код подтверждения
-//     // сохранить в бд
-//     // отправить на почту
-//     // пройти по ссылке -> если не expired то подтвердили юзера
-//     // дернуть ендпоинт и подтвердить юзера
-//
-//
-//     // Влад
-//     // дергает ручку чтобы скиинуть код -> улетает письмо на почту согласно введеному емайлу
-//     // на мыло прилетело письмо с кодом
-//     // дергает ручку присылает код и новый пароль
-
-// логин флоу
-// нужно отдавать 2 токена
-// нам нужно хранить текущие, так как у нас мультидевайсность/где будем хранить токены/сессии(почитаем про redis)
-// нужен ендпинт для refresh-token который нам отдаст новую пару токенов
-
-// вопросы
-// где и как передает токены(куки, или в теле ответа)
-
-// access token - летает со всеми запросами или почти со всеми
-// refresh token - летает толькл на ендпоинт refresh-token
 type AuthResponse = any;
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly jwtService: JwtService,
     private readonly usersRepository: UsersRepository,
     private readonly mailerService: MailerService,
+    private readonly cookieService: CookieService,
+    private readonly tokensService: TokensService,
   ) {}
 
   private async hashPassword(password: string) {
     return await bcrypt.hash(password, 10);
   }
 
-  async login({ email, password }: LoginDto): Promise<AuthResponse> {
+  async login({ email, password }: LoginDto): Promise<CookieData[]> {
     const user = await this.usersRepository.findByEmailOrLogin(email, email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
@@ -75,7 +42,20 @@ export class AuthService {
     if (!ok) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    return buildAuthResponse(user, this.jwtService);
+
+    const deviceId = uuid();
+    const tokenId = uuid();
+
+    // генерим 2 токена
+    const accessToken = await this.tokensService.genAccessToken(user.id);
+    const refreshToken = await this.tokensService.genRefreshToken(user.id, deviceId, tokenId);
+    //генерим 2 куки
+    const acccessTokenCookie = this.cookieService.genAccessCoookie(accessToken);
+    const refreshTokenCookie = this.cookieService.genRefreshCoookie(accessToken);
+
+    return [acccessTokenCookie, refreshTokenCookie];
+
+    // return buildAuthResponse(user, this.jwtService);
   }
 
   async changePassword({ password, code }: ChangePasswordDto): Promise<void> {
