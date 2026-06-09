@@ -8,6 +8,9 @@ import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { ConfirmationCodeDto } from '@/apps/api/src/auth/dto/confirmation.dto';
 import type { Response } from 'express';
 import { Cookie } from '@/apps/api/src/common/cookie.decorator';
+import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
+import { CurrentUser } from '@/apps/api/src/common/current-user.decorator';
+import type { AuthUser } from '@/libs/shared-types';
 
 @Controller('auth')
 export class AuthController {
@@ -57,6 +60,12 @@ export class AuthController {
     console.log('accessToken', accessToken);
     console.log('refreshToken', refreshToken);
     console.log('refresh end =================================');
+  }
+
+  @Auth()
+  @Get('me')
+  me(@CurrentUser() user: AuthUser) {
+    return user;
   }
 
   @Post('some')
