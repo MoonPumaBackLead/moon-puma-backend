@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { RefreshTokenPayload } from '@/libs/shared-types/src/refresh-token-payload.interface';
 
 @Injectable()
-export class TokensService {
+export class TokensFactory {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
@@ -21,7 +22,7 @@ export class TokensService {
   }
 
   async genRefreshToken(userId: string, deviceId: string, tokenId: string): Promise<string> {
-    const tokenPayload = {
+    const tokenPayload: RefreshTokenPayload = {
       userId,
       deviceId,
       tokenId,
@@ -31,5 +32,19 @@ export class TokensService {
       secret: this.configService.getOrThrow('JWT_REFRESH_TOKEN_SECRET'),
       expiresIn: `${this.configService.getOrThrow('JWT_REFRESH_TOKEN_EXPIRATION_DAYS')}Days`,
     });
+  }
+
+  async verifyAndDecodeRefreshToken(refreshToken: string): Promise<RefreshTokenPayload> {
+    if (!refreshToken) {
+      throw new UnauthorizedException('Refresh token is missing');
+    }
+
+    try {
+      return await this.jwtService.verifyAsync<RefreshTokenPayload>(refreshToken, {
+        secret: this.configService.getOrThrow('JWT_REFRESH_TOKEN_SECRET'),
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid or expired refresh token');
+    }
   }
 }

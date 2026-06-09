@@ -15,8 +15,9 @@ import { MailerService } from '../adapters/mailer/mailer.service';
 import { v4 as uuid } from 'uuid';
 import { ConfirmationData } from '@/libs/prisma';
 import { DateUtil } from '@/apps/api/src/common/date.util';
-import { CookieData, CookieService } from '@/apps/api/src/auth/cookie.service';
-import { TokensService } from '@/apps/api/src/auth/tokens.service';
+import { CookieData, CookieFactory } from '@/apps/api/src/auth/cookie.factory';
+import { TokensFactory } from '@/apps/api/src/auth/tokens.factory';
+import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 
 type AuthResponse = any;
 
@@ -24,13 +25,25 @@ type AuthResponse = any;
 export class AuthService {
   constructor(
     private readonly usersRepository: UsersRepository,
+    private readonly sessionsRepository: SessionsRepository,
     private readonly mailerService: MailerService,
-    private readonly cookieService: CookieService,
-    private readonly tokensService: TokensService,
+    private readonly cookieService: CookieFactory,
+    private readonly tokensService: TokensFactory,
   ) {}
 
   private async hashPassword(password: string) {
     return await bcrypt.hash(password, 10);
+  }
+
+  private async generateCredentials(userId: string, deviceId: string, tokenId: string): Promise<CookieData[]> {
+    // генерим 2 токена
+    const accessToken = await this.tokensService.genAccessToken(userId);
+    const refreshToken = await this.tokensService.genRefreshToken(userId, deviceId, tokenId);
+    //генерим 2 куки
+    const acccessTokenCookie = this.cookieService.genAccessCoookie(accessToken);
+    const refreshTokenCookie = this.cookieService.genRefreshCoookie(refreshToken);
+
+    return [acccessTokenCookie, refreshTokenCookie];
   }
 
   async login({ email, password }: LoginDto): Promise<CookieData[]> {
@@ -46,16 +59,13 @@ export class AuthService {
     const deviceId = uuid();
     const tokenId = uuid();
 
-    // генерим 2 токена
-    const accessToken = await this.tokensService.genAccessToken(user.id);
-    const refreshToken = await this.tokensService.genRefreshToken(user.id, deviceId, tokenId);
-    //генерим 2 куки
-    const acccessTokenCookie = this.cookieService.genAccessCoookie(accessToken);
-    const refreshTokenCookie = this.cookieService.genRefreshCoookie(accessToken);
+    await this.sessionsRepository.createSession({
+      deviceId,
+      tokenId,
+      user: { connect: { id: user.id } },
+    });
 
-    return [acccessTokenCookie, refreshTokenCookie];
-
-    // return buildAuthResponse(user, this.jwtService);
+    return await this.generateCredentials(user.id, deviceId, tokenId);
   }
 
   async changePassword({ password, code }: ChangePasswordDto): Promise<void> {
@@ -103,5 +113,27 @@ export class AuthService {
     const expiredData = DateUtil.fromNowInHours(1);
     await this.usersRepository.updateRecoveryCode(email, code, expiredData);
     await this.mailerService.sendRecoveryPasswordLink(email, code, '/rec-password');
+  }
+
+  async refreshCredentials(refreshToken: string): Promise<CookieData[]> {
+    const { userId, deviceId, tokenId } = await this.tokensService.verifyAndDecodeRefreshToken(refreshToken);
+
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    const newTokenId = uuid();
+    try {
+      await this.sessionsRepository.updateSession(tokenId, {
+        tokenId: newTokenId,
+        deviceId,
+        user: { connect: { id: user.id } },
+      });
+    } catch (error) {
+      throw new UnauthorizedException('Refresh token invalid or expired');
+    }
+
+    return await this.generateCredentials(user.id, deviceId, newTokenId);
   }
 }

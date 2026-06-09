@@ -26,7 +26,6 @@ export class AuthController {
   async login(@Res({ passthrough: true }) response: Response, @Body() dto: LoginDto) {
     const cookies = await this.authService.login(dto);
     cookies.forEach((cookieData) => {
-      console.log('SET COOKIE_DATA', cookieData);
       response.cookie(cookieData.name, cookieData.val, cookieData.options);
     });
   }
@@ -55,11 +54,11 @@ export class AuthController {
 
   @Post('refresh-token')
   @HttpCode(HttpStatus.OK)
-  refresh(@Cookie('access_token') accessToken: string, @Cookie('refresh_token') refreshToken: string) {
-    console.log('refresh start =================================');
-    console.log('accessToken', accessToken);
-    console.log('refreshToken', refreshToken);
-    console.log('refresh end =================================');
+  async refresh(@Res({ passthrough: true }) response: Response, @Cookie('refresh_token') refreshToken: string) {
+   const cookies = await this.authService.refreshCredentials(refreshToken);
+    cookies.forEach((cookieData) => {
+      response.cookie(cookieData.name, cookieData.val, cookieData.options);
+    });
   }
 
   @Auth()
