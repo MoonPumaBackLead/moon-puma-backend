@@ -5,7 +5,7 @@ import type { AccessTokenPayload } from '@/libs/shared-types';
 import { RefreshTokenPayload } from '@/libs/shared-types/src/refresh-token-payload.interface';
 
 @Injectable()
-export class TokensFactory {
+export class JwtTokensService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,

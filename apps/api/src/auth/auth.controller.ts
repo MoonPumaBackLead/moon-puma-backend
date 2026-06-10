@@ -1,5 +1,4 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Res } from '@nestjs/common';
-
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthService } from '@/apps/api/src/auth/auth.service';
@@ -7,9 +6,9 @@ import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto
 import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { ConfirmationCodeDto } from '@/apps/api/src/auth/dto/confirmation.dto';
 import type { Response } from 'express';
-import { Cookie } from '@/apps/api/src/common/cookie.decorator';
+import { Cookie } from '@/apps/api/src/auth/decorators/cookie.decorator';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
-import { CurrentUser } from '@/apps/api/src/common/current-user.decorator';
+import { CurrentUser } from '@/apps/api/src/auth/decorators/current-user.decorator';
 import type { AuthUser } from '@/libs/shared-types';
 
 @Controller('auth')
@@ -67,15 +66,6 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return user;
-  }
-
-  @Post('some')
-  @HttpCode(HttpStatus.OK)
-  some(@Cookie('access_token') accessToken: string, @Cookie('refresh_token') refreshToken: string) {
-    console.log('some start =================================');
-    console.log('accessToken', accessToken);
-    console.log('refreshToken', refreshToken);
-    console.log('some end =================================');
   }
 
   @Post('change-password')

@@ -16,9 +16,8 @@ import { v4 as uuid } from 'uuid';
 import { ConfirmationData } from '@/libs/prisma';
 import { DateUtil } from '@/apps/api/src/common/date.util';
 import { CookieData, CookieFactory } from '@/apps/api/src/auth/cookie.factory';
-import { TokensFactory } from '@/apps/api/src/auth/tokens.factory';
+import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
-import { AuthUser } from '@/libs/shared-types';
 
 type AuthResponse = any;
 
@@ -29,7 +28,7 @@ export class AuthService {
     private readonly sessionsRepository: SessionsRepository,
     private readonly mailerService: MailerService,
     private readonly cookieService: CookieFactory,
-    private readonly tokensService: TokensFactory,
+    private readonly tokensService: JwtTokensService,
   ) {}
 
   private async hashPassword(password: string) {
