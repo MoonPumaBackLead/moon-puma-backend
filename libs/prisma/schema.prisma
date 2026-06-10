@@ -15,14 +15,15 @@ datasource db {
 }
 
 model User {
-  id               String            @id @default(uuid()) @db.Uuid
-  email            String            @unique
-  passwordHash     String
-  login            String?           @unique
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  confirmationData ConfirmationData?
-  sessions         Session[]
+  id                            String                         @id @default(uuid()) @db.Uuid
+  email                         String                         @unique
+  passwordHash                  String
+  login                         String?                        @unique
+  createdAt                     DateTime                       @default(now())
+  updatedAt                     DateTime                       @updatedAt
+  confirmationData              ConfirmationData?
+  sessions                      Session[]
+  accessTokenBlacklistTimestamp AccessTokenBlacklistTimestamp?
 }
 
 model ConfirmationData {
@@ -37,10 +38,17 @@ model ConfirmationData {
 }
 
 model Session {
-  deviceId   String   @id @db.Uuid
-  userId     String   @db.Uuid
-  tokenId    String   @unique @db.Uuid
-  user       User?    @relation(fields: [userId], references: [id])
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  deviceId    String   @id @db.Uuid
+  userId      String   @db.Uuid
+  tokenPairId String?  @unique @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model AccessTokenBlacklistTimestamp {
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String?   @unique @db.Uuid
+  user            User?     @relation(fields: [userId], references: [id])
+  logoutTimeStamp DateTime?
 }

@@ -17,6 +17,10 @@ export class DateUtil {
     return isAfter(expiredAt, new Date());
   }
 
+  static isAfter(date: Date, dateToCompare:Date): boolean {
+    return isAfter(date, dateToCompare);
+  }
+
   static fromNowInSeconds(seconds: number): Date {
     return addSeconds(new Date(), seconds);
   }

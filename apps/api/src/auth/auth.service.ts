@@ -18,6 +18,7 @@ import { DateUtil } from '@/apps/api/src/common/date.util';
 import { CookieData, CookieFactory } from '@/apps/api/src/auth/cookie.factory';
 import { TokensFactory } from '@/apps/api/src/auth/tokens.factory';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
+import { AuthUser } from '@/libs/shared-types';
 
 type AuthResponse = any;
 
@@ -35,10 +36,10 @@ export class AuthService {
     return await bcrypt.hash(password, 10);
   }
 
-  private async generateCredentials(userId: string, deviceId: string, tokenId: string): Promise<CookieData[]> {
+  private async generateCredentials(userId: string, deviceId: string, tokenPairId: string): Promise<CookieData[]> {
     // генерим 2 токена
-    const accessToken = await this.tokensService.genAccessToken(userId);
-    const refreshToken = await this.tokensService.genRefreshToken(userId, deviceId, tokenId);
+    const accessToken = await this.tokensService.genAccessToken(userId, tokenPairId);
+    const refreshToken = await this.tokensService.genRefreshToken(userId, deviceId, tokenPairId);
     //генерим 2 куки
     const acccessTokenCookie = this.cookieService.genAccessCoookie(accessToken);
     const refreshTokenCookie = this.cookieService.genRefreshCoookie(refreshToken);
@@ -57,15 +58,15 @@ export class AuthService {
     }
 
     const deviceId = uuid();
-    const tokenId = uuid();
+    const tokenPairId = uuid();
 
     await this.sessionsRepository.createSession({
       deviceId,
-      tokenId,
+      tokenPairId,
       user: { connect: { id: user.id } },
     });
 
-    return await this.generateCredentials(user.id, deviceId, tokenId);
+    return await this.generateCredentials(user.id, deviceId, tokenPairId);
   }
 
   async changePassword({ password, code }: ChangePasswordDto): Promise<void> {
@@ -75,6 +76,28 @@ export class AuthService {
     }
     const passwordHash = await this.hashPassword(password);
     await this.usersRepository.updatePassword(confirmationData.userId, passwordHash);
+  }
+
+  async logout(accessToken: string) {
+    const { userId, tokenPairId } = await this.tokensService.verifyAndDecodeAccessToken(accessToken);
+
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    await this.sessionsRepository.deleteByTokenPairId(tokenPairId);
+  }
+
+  async logoutAll(accessToken: string) {
+    const { userId } = await this.tokensService.verifyAndDecodeAccessToken(accessToken);
+
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+    await this.sessionsRepository.expireAllAccessTokens(userId);
+    await this.sessionsRepository.deleteAllByUserId(userId);
   }
 
   async register({ username, password, email }: RegisterDto): Promise<AuthResponse> {
@@ -116,17 +139,17 @@ export class AuthService {
   }
 
   async refreshCredentials(refreshToken: string): Promise<CookieData[]> {
-    const { userId, deviceId, tokenId } = await this.tokensService.verifyAndDecodeRefreshToken(refreshToken);
+    const { userId, deviceId, tokenPairId } = await this.tokensService.verifyAndDecodeRefreshToken(refreshToken);
 
     const user = await this.usersRepository.findById(userId);
     if (!user) {
       throw new UnauthorizedException();
     }
 
-    const newTokenId = uuid();
+    const newtokenPairId = uuid();
     try {
-      await this.sessionsRepository.updateSession(tokenId, {
-        tokenId: newTokenId,
+      await this.sessionsRepository.updateSession(tokenPairId, {
+        tokenPairId: newtokenPairId,
         deviceId,
         user: { connect: { id: user.id } },
       });
@@ -134,6 +157,6 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token invalid or expired');
     }
 
-    return await this.generateCredentials(user.id, deviceId, newTokenId);
+    return await this.generateCredentials(user.id, deviceId, newtokenPairId);
   }
 }

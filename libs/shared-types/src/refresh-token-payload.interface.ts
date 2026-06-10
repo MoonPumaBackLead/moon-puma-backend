@@ -1,7 +1,7 @@
 export interface RefreshTokenPayload {
   userId: string;
   deviceId: string;
-  tokenId: string;
+  tokenPairId: string;
   iat?: number;
   exp?: number;
 }

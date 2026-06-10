@@ -4,6 +4,8 @@ import { ConfigService } from '@nestjs/config';
 import { Request } from 'express';
 import type { AccessTokenPayload, AuthUser } from '@/libs/shared-types';
 import { UsersRepository } from '../../users/users.repository';
+import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
+import { DateUtil } from '@/apps/api/src/common/date.util';
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {
@@ -11,6 +13,7 @@ export class AccessTokenGuard implements CanActivate {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly usersRepository: UsersRepository,
+    private readonly sessionsRepository: SessionsRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -30,7 +33,25 @@ export class AccessTokenGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired access token');
     }
 
-    const user = await this.usersRepository.findById(payload.userId);
+    const { iat, userId } = payload;
+
+    const expiredData = await this.sessionsRepository.getExpiredDataByUserId(userId);
+
+    if (expiredData?.logoutTimeStamp) {
+      const issuedTokenDate = new Date(iat! * 1000);
+      const expiredTokenDate = new Date(expiredData.logoutTimeStamp);
+
+      // if (DateUtil.isAfter(issuedTokenDate, expiredTokenDate)) {
+
+      console.log('issuedTokenDate', issuedTokenDate);
+      console.log('expiredTokenDate', expiredTokenDate);
+
+      if (DateUtil.isAfter(expiredTokenDate, issuedTokenDate)) {
+        throw new UnauthorizedException('all tokens expired');
+      }
+    }
+
+    const user = await this.usersRepository.findById(userId);
     if (!user) {
       throw new UnauthorizedException();
     }

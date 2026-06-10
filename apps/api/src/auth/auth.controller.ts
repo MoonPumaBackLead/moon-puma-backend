@@ -36,18 +36,20 @@ export class AuthController {
     return this.authService.recoverPassword(dto);
   }
 
+  @Auth()
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  logout(
-    @Res({ passthrough: true }) response: Response,
-    @Cookie('access_token') accessToken: string,
-    @Cookie('refresh_token') refreshToken: string,
-  ) {
-    console.log('logout start =================================');
-    console.log('accessToken', accessToken);
-    console.log('refreshToken', refreshToken);
-    console.log('logout end =================================');
+  async logout(@Cookie('access_token') accessToken: string, @Res({ passthrough: true }) response: Response) {
+    await this.authService.logout(accessToken);
+    response.clearCookie('access_token', { path: '/' });
+    response.clearCookie('refresh_token', { path: '/api/v1/auth/refresh-token' });
+  }
 
+  @Auth()
+  @Post('logout-all')
+  @HttpCode(HttpStatus.OK)
+  async logoutAll(@Cookie('access_token') accessToken: string, @Res({ passthrough: true }) response: Response) {
+    await this.authService.logoutAll(accessToken);
     response.clearCookie('access_token', { path: '/' });
     response.clearCookie('refresh_token', { path: '/api/v1/auth/refresh-token' });
   }
@@ -55,7 +57,7 @@ export class AuthController {
   @Post('refresh-token')
   @HttpCode(HttpStatus.OK)
   async refresh(@Res({ passthrough: true }) response: Response, @Cookie('refresh_token') refreshToken: string) {
-   const cookies = await this.authService.refreshCredentials(refreshToken);
+    const cookies = await this.authService.refreshCredentials(refreshToken);
     cookies.forEach((cookieData) => {
       response.cookie(cookieData.name, cookieData.val, cookieData.options);
     });

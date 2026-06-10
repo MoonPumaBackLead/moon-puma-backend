@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import type { AccessTokenPayload } from '@/libs/shared-types';
 import { RefreshTokenPayload } from '@/libs/shared-types/src/refresh-token-payload.interface';
 
 @Injectable()
@@ -10,9 +11,10 @@ export class TokensFactory {
     private readonly configService: ConfigService,
   ) {}
 
-  async genAccessToken(userId: string): Promise<string> {
+  async genAccessToken(userId: string, tokenPairId): Promise<string> {
     const tokenPayload = {
       userId,
+      tokenPairId,
     };
 
     return await this.jwtService.signAsync(tokenPayload, {
@@ -21,11 +23,11 @@ export class TokensFactory {
     });
   }
 
-  async genRefreshToken(userId: string, deviceId: string, tokenId: string): Promise<string> {
+  async genRefreshToken(userId: string, deviceId: string, tokenPairId: string): Promise<string> {
     const tokenPayload: RefreshTokenPayload = {
       userId,
       deviceId,
-      tokenId,
+      tokenPairId,
     };
 
     return await this.jwtService.signAsync(tokenPayload, {
@@ -45,6 +47,20 @@ export class TokensFactory {
       });
     } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');
+    }
+  }
+
+  async verifyAndDecodeAccessToken(accessToken: string): Promise<AccessTokenPayload> {
+    if (!accessToken) {
+      throw new UnauthorizedException('Access token is missing');
+    }
+
+    try {
+      return await this.jwtService.verifyAsync<AccessTokenPayload>(accessToken, {
+        secret: this.configService.getOrThrow('JWT_ACCESS_TOKEN_SECRET'),
+      });
+    } catch {
+      throw new UnauthorizedException('Invalid or expired access token');
     }
   }
 }

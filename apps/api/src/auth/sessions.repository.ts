@@ -6,8 +6,43 @@ import { Prisma } from '@/libs/prisma/generated/prisma';
 export class SessionsRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findByTokenId(tokenId: string) {
-    return this.prisma.session.findUnique({ where: { tokenId } });
+  findByTokenPairId(tokenPairId: string) {
+    return this.prisma.session.findUnique({ where: { tokenPairId } });
+  }
+
+  expireAllAccessTokens(userId: string) {
+    const data = {
+      userId: userId,
+      logoutTimeStamp: new Date(),
+    };
+
+    // return this.prisma.accessTokenBlacklistTimestamp.create({ data });
+    return this.prisma.accessTokenBlacklistTimestamp.upsert({
+      where: {
+        userId,
+      },
+      update: {
+        logoutTimeStamp: new Date(),
+      },
+      create: {
+        userId: userId,
+        logoutTimeStamp: new Date(),
+      },
+    });
+  }
+
+  getExpiredDataByUserId(userId: string) {
+    return this.prisma.accessTokenBlacklistTimestamp.findUnique({
+      where: { userId },
+    });
+  }
+
+  deleteByTokenPairId(tokenPairId: string) {
+    return this.prisma.session.delete({ where: { tokenPairId } });
+  }
+
+  deleteAllByUserId(userId: string) {
+    return this.prisma.session.deleteMany({ where: { userId } });
   }
 
   findByDeviceId(deviceId: string) {
@@ -22,9 +57,9 @@ export class SessionsRepository {
     return this.prisma.session.create({ data: sessionData });
   }
 
-  updateSession(oldTokenId: string, sessionData: Prisma.SessionUpdateInput) {
+  updateSession(oldtokenPairId: string, sessionData: Prisma.SessionUpdateInput) {
     return this.prisma.session.update({
-      where: { tokenId: oldTokenId },
+      where: { tokenPairId: oldtokenPairId },
       data: sessionData,
     });
   }
