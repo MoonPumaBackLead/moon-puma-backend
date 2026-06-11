@@ -1,5 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Res } from '@nestjs/common';
-import { RateLimit } from '@/apps/api/src/auth/decorators/throttle.decorator';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthService } from '@/apps/api/src/auth/auth.service';
@@ -11,6 +10,7 @@ import { Cookie } from '@/apps/api/src/common/decorators/cookie.decorator';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
 import type { AuthUser } from '@/libs/shared-types';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -21,7 +21,7 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
-  @RateLimit()
+  @UseGuards(ThrottlerGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Res({ passthrough: true }) response: Response, @Body() dto: LoginDto) {
@@ -31,7 +31,7 @@ export class AuthController {
     });
   }
 
-  @RateLimit()
+  @UseGuards(ThrottlerGuard)
   @Post('recover-password')
   @HttpCode(HttpStatus.OK)
   recoverPassword(@Body() dto: RecoverPasswordDto) {
@@ -40,7 +40,7 @@ export class AuthController {
 
   @Auth()
   @Post('logout')
-  @HttpCode(HttpStatus.OK)
+  @HttpCode(HttpStatus.NO_CONTENT)
   async logout(@Cookie('access_token') accessToken: string, @Res({ passthrough: true }) response: Response) {
     await this.authService.logout(accessToken);
     response.clearCookie('access_token', { path: '/' });
@@ -49,7 +49,7 @@ export class AuthController {
 
   @Auth()
   @Post('logout-all')
-  @HttpCode(HttpStatus.OK)
+  @HttpCode(HttpStatus.NO_CONTENT)
   async logoutAll(@Cookie('access_token') accessToken: string, @Res({ passthrough: true }) response: Response) {
     await this.authService.logoutAll(accessToken);
     response.clearCookie('access_token', { path: '/' });
@@ -70,7 +70,7 @@ export class AuthController {
   me(@CurrentUser() user: AuthUser) {
     return user;
   }
-  @RateLimit()
+  @UseGuards(ThrottlerGuard)
   @Post('change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   changePassword(@Body() dto: ChangePasswordDto) {

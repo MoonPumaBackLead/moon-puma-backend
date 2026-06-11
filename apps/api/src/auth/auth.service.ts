@@ -95,7 +95,7 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException();
     }
-    await this.sessionsRepository.expireAllAccessTokens(userId);
+
     await this.sessionsRepository.deleteAllByUserId(userId);
   }
 

@@ -10,27 +10,6 @@ export class SessionsRepository {
     return this.prisma.session.findUnique({ where: { tokenPairId } });
   }
 
-  expireAllAccessTokens(userId: string) {
-    return this.prisma.accessTokenBlacklistTimestamp.upsert({
-      where: {
-        userId,
-      },
-      update: {
-        logoutTimeStamp: new Date(),
-      },
-      create: {
-        userId: userId,
-        logoutTimeStamp: new Date(),
-      },
-    });
-  }
-
-  getExpiredDataByUserId(userId: string) {
-    return this.prisma.accessTokenBlacklistTimestamp.findUnique({
-      where: { userId },
-    });
-  }
-
   deleteByTokenPairId(tokenPairId: string) {
     return this.prisma.session.delete({ where: { tokenPairId } });
   }
