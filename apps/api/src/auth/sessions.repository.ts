@@ -11,12 +11,6 @@ export class SessionsRepository {
   }
 
   expireAllAccessTokens(userId: string) {
-    const data = {
-      userId: userId,
-      logoutTimeStamp: new Date(),
-    };
-
-    // return this.prisma.accessTokenBlacklistTimestamp.create({ data });
     return this.prisma.accessTokenBlacklistTimestamp.upsert({
       where: {
         userId,
@@ -43,14 +37,6 @@ export class SessionsRepository {
 
   deleteAllByUserId(userId: string) {
     return this.prisma.session.deleteMany({ where: { userId } });
-  }
-
-  findByDeviceId(deviceId: string) {
-    return this.prisma.session.findUnique({ where: { deviceId } });
-  }
-
-  findAllByUserId(userId: string) {
-    return this.prisma.session.findMany({ where: { userId } });
   }
 
   createSession(sessionData: Prisma.SessionCreateInput) {

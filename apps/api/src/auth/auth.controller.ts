@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Res } from '@nestjs/common';
+import { RateLimit } from '@/apps/api/src/auth/decorators/throttle.decorator';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthService } from '@/apps/api/src/auth/auth.service';
@@ -6,9 +7,9 @@ import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto
 import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { ConfirmationCodeDto } from '@/apps/api/src/auth/dto/confirmation.dto';
 import type { Response } from 'express';
-import { Cookie } from '@/apps/api/src/auth/decorators/cookie.decorator';
+import { Cookie } from '@/apps/api/src/common/decorators/cookie.decorator';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
-import { CurrentUser } from '@/apps/api/src/auth/decorators/current-user.decorator';
+import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
 import type { AuthUser } from '@/libs/shared-types';
 
 @Controller('auth')
@@ -20,6 +21,7 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
+  @RateLimit()
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Res({ passthrough: true }) response: Response, @Body() dto: LoginDto) {
@@ -29,6 +31,7 @@ export class AuthController {
     });
   }
 
+  @RateLimit()
   @Post('recover-password')
   @HttpCode(HttpStatus.OK)
   recoverPassword(@Body() dto: RecoverPasswordDto) {
@@ -67,7 +70,7 @@ export class AuthController {
   me(@CurrentUser() user: AuthUser) {
     return user;
   }
-
+  @RateLimit()
   @Post('change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   changePassword(@Body() dto: ChangePasswordDto) {

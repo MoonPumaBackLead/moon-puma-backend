@@ -3,7 +3,7 @@ import { Request } from 'express';
 import type { AuthUser } from '@/libs/shared-types';
 import { UsersRepository } from '../../users/users.repository';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
-import { DateUtil } from '@/apps/api/src/common/date.util';
+import { DateUtil } from '@/apps/api/src/common/utils/date.util';
 import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
 
 @Injectable()

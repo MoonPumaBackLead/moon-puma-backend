@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DateUtil } from '@/apps/api/src/common/date.util';
+import { DateUtil } from '@/apps/api/src/common/utils/date.util';
 import { ConfigService } from '@nestjs/config';
 import { CookieOptions } from 'express-serve-static-core';
 

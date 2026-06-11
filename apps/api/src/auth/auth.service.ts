@@ -14,7 +14,7 @@ import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { MailerService } from '../adapters/mailer/mailer.service';
 import { v4 as uuid } from 'uuid';
 import { ConfirmationData } from '@/libs/prisma';
-import { DateUtil } from '@/apps/api/src/common/date.util';
+import { DateUtil } from '@/apps/api/src/common/utils/date.util';
 import { CookieData, CookieFactory } from '@/apps/api/src/auth/cookie.factory';
 import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
