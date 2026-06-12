@@ -1,11 +1,16 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query } from '@nestjs/common';
-
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Query, Res, UseGuards } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { AuthService } from '@/apps/api/src/auth/auth.service';
 import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto';
 import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { ConfirmationCodeDto } from '@/apps/api/src/auth/dto/confirmation.dto';
+import type { Response } from 'express';
+import { Cookie } from '@/apps/api/src/common/decorators/cookie.decorator';
+import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
+import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
+import type { AuthUser } from '@/libs/shared-types';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -16,18 +21,56 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
+  @UseGuards(ThrottlerGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  login(@Body() dto: LoginDto) {
-    return this.authService.login(dto);
+  async login(@Res({ passthrough: true }) response: Response, @Body() dto: LoginDto) {
+    const cookies = await this.authService.login(dto);
+    cookies.forEach((cookieData) => {
+      response.cookie(cookieData.name, cookieData.val, cookieData.options);
+    });
   }
 
+  @UseGuards(ThrottlerGuard)
   @Post('recover-password')
   @HttpCode(HttpStatus.OK)
   recoverPassword(@Body() dto: RecoverPasswordDto) {
     return this.authService.recoverPassword(dto);
   }
 
+  @Auth()
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logout(@Cookie('access_token') accessToken: string, @Res({ passthrough: true }) response: Response) {
+    await this.authService.logout(accessToken);
+    response.clearCookie('access_token', { path: '/' });
+    response.clearCookie('refresh_token', { path: '/api/v1/auth/refresh-token' });
+  }
+
+  @Auth()
+  @Post('logout-all')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async logoutAll(@Cookie('access_token') accessToken: string, @Res({ passthrough: true }) response: Response) {
+    await this.authService.logoutAll(accessToken);
+    response.clearCookie('access_token', { path: '/' });
+    response.clearCookie('refresh_token', { path: '/api/v1/auth/refresh-token' });
+  }
+
+  @Post('refresh-token')
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Res({ passthrough: true }) response: Response, @Cookie('refresh_token') refreshToken: string) {
+    const cookies = await this.authService.refreshCredentials(refreshToken);
+    cookies.forEach((cookieData) => {
+      response.cookie(cookieData.name, cookieData.val, cookieData.options);
+    });
+  }
+
+  @Auth()
+  @Get('me')
+  me(@CurrentUser() user: AuthUser) {
+    return user;
+  }
+  @UseGuards(ThrottlerGuard)
   @Post('change-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   changePassword(@Body() dto: ChangePasswordDto) {

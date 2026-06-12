@@ -1,0 +1,31 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '@/apps/api/src/prisma/prisma.service';
+import { Prisma } from '@/libs/prisma/generated/prisma';
+
+@Injectable()
+export class SessionsRepository {
+  constructor(private readonly prisma: PrismaService) {}
+
+  findByTokenPairId(tokenPairId: string) {
+    return this.prisma.session.findUnique({ where: { tokenPairId } });
+  }
+
+  deleteByTokenPairId(tokenPairId: string) {
+    return this.prisma.session.delete({ where: { tokenPairId } });
+  }
+
+  deleteAllByUserId(userId: string) {
+    return this.prisma.session.deleteMany({ where: { userId } });
+  }
+
+  createSession(sessionData: Prisma.SessionCreateInput) {
+    return this.prisma.session.create({ data: sessionData });
+  }
+
+  updateSession(oldtokenPairId: string, sessionData: Prisma.SessionUpdateInput) {
+    return this.prisma.session.update({
+      where: { tokenPairId: oldtokenPairId },
+      data: sessionData,
+    });
+  }
+}

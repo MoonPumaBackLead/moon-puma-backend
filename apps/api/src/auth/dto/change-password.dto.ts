@@ -1,5 +1,5 @@
 import { IsString, MinLength } from 'class-validator';
-import { MatchesField } from './match.decorator';
+import { MatchesField } from '../decorators/match.decorator';
 
 export class ChangePasswordDto {
   @IsString()
