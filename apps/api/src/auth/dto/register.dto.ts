@@ -1,5 +1,5 @@
 import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
-import { MatchesField } from './match.decorator';
+import { MatchesField } from '../decorators/match.decorator';
 
 export class RegisterDto {
   @IsString()

@@ -1,4 +1,12 @@
-import { isAfter, addSeconds, addMinutes, addHours, addDays } from 'date-fns';
+import {
+  addDays,
+  addHours,
+  addMinutes,
+  addSeconds,
+  hoursToMilliseconds,
+  isAfter,
+  minutesToMilliseconds,
+} from 'date-fns';
 
 export class DateUtil {
   static isExpired(expiredAt: Date): boolean {
@@ -7,6 +15,10 @@ export class DateUtil {
 
   static isNotExpired(expiredAt: Date): boolean {
     return isAfter(expiredAt, new Date());
+  }
+
+  static isAfter(date: Date, dateToCompare:Date): boolean {
+    return isAfter(date, dateToCompare);
   }
 
   static fromNowInSeconds(seconds: number): Date {
@@ -23,5 +35,13 @@ export class DateUtil {
 
   static fromNowInDays(days: number): Date {
     return addDays(new Date(), days);
+  }
+
+  static daysToMilliseconds(days: number): number {
+    return hoursToMilliseconds(days * 24);
+  }
+
+  static minutesToMilliseconds(minutes: number): number {
+    return minutesToMilliseconds(minutes);
   }
 }

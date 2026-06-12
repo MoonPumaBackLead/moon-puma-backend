@@ -23,6 +23,7 @@ model User {
   updatedAt          DateTime          @updatedAt
   confirmationData   ConfirmationData?
   googleAuthProvider GoggleOAuth?
+  sessions           Session[]
 }
 
 model GoggleOAuth {
@@ -41,4 +42,13 @@ model ConfirmationData {
   expiredAt         DateTime @default(now())
   recoveryExpiredAt DateTime @default(now())
   user              User?    @relation(fields: [userId], references: [id])
+}
+
+model Session {
+  deviceId    String   @id @db.Uuid
+  userId      String   @db.Uuid
+  tokenPairId String   @unique @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
