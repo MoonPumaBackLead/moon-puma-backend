@@ -10,6 +10,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { AuthService } from './auth.service';
 import { UsersModule } from '../users/users.module';
 import { CustomMailerModule } from '@/apps/api/src/adapters/mailer/mailer.module';
+import { OAuthModule } from '@/apps/api/src/adapters/OAuth/oauth.module';
+import { OAuthGoogleService } from '@/apps/api/src/auth/oauth.google.service';
 
 @Module({
   imports: [
@@ -17,6 +19,7 @@ import { CustomMailerModule } from '@/apps/api/src/adapters/mailer/mailer.module
     UsersModule,
     ConfigModule,
     CustomMailerModule,
+    OAuthModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -29,6 +32,6 @@ import { CustomMailerModule } from '@/apps/api/src/adapters/mailer/mailer.module
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtStrategy, OAuthGoogleService],
 })
 export class AuthModule {}

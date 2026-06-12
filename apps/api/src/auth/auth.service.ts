@@ -52,7 +52,7 @@ import { DateUtil } from '@/apps/api/src/common/date.util';
 
 // access token - летает со всеми запросами или почти со всеми
 // refresh token - летает толькл на ендпоинт refresh-token
-type AuthResponse = any;
+export type AuthResponse = any;
 
 @Injectable()
 export class AuthService {
@@ -70,6 +70,9 @@ export class AuthService {
     const user = await this.usersRepository.findByEmailOrLogin(email, email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Password is still not set, use password recovery to do so');
     }
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) {

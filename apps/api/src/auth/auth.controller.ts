@@ -6,10 +6,17 @@ import { AuthService } from '@/apps/api/src/auth/auth.service';
 import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto';
 import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { ConfirmationCodeDto } from '@/apps/api/src/auth/dto/confirmation.dto';
+import { GoogleOAuthAdapter } from '@/apps/api/src/adapters/OAuth/goggle/google.service';
+import { OAuthGoogleService } from '@/apps/api/src/auth/oauth.google.service';
+import { ConsentCodeDto } from '@/apps/api/src/adapters/OAuth/goggle/consent-code.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly googleService: GoogleOAuthAdapter,
+    private readonly authGoogleService: OAuthGoogleService,
+  ) {}
 
   @Post('register')
   register(@Body() dto: RegisterDto) {
@@ -38,5 +45,17 @@ export class AuthController {
   @Get('confirm')
   confirm(@Query() { code }: ConfirmationCodeDto) {
     return this.authService.confirm(code);
+  }
+
+  @Get('google/url')
+  getGoogleUrl() {
+    return {
+      url: this.googleService.getAuthUrl(),
+    };
+  }
+
+  @Post('google/login')
+  loginWithGoogle(@Query() { code }: ConsentCodeDto) {
+    return this.authGoogleService.authorize(code);
   }
 }
