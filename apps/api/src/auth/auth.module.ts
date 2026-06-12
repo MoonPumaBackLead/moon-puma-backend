@@ -6,6 +6,8 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { UsersModule } from '../users/users.module';
 import { CustomMailerModule } from '@/apps/api/src/adapters/mailer/mailer.module';
+import { OAuthModule } from '@/apps/api/src/adapters/OAuth/oauth.module';
+import { OAuthGoogleService } from '@/apps/api/src/auth/oauth.google.service';
 import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
 import { CookieFactory } from '@/apps/api/src/auth/cookie.factory';
 import { AccessTokenGuard } from '@/apps/api/src/auth/guards/access-token.guard';

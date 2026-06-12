@@ -51,6 +51,9 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Password is still not set, use password recovery to do so');
+    }
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) {
       throw new UnauthorizedException('Invalid credentials');
