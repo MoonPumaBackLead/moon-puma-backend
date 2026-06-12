@@ -86,13 +86,13 @@ export class UsersRepository {
 
   createGoogleProvider(id: string | undefined, data: CreateGoogleUserDto) {
     return this.prisma.user.upsert({
-      include: { goggleAuthProvider: true },
+      include: { googleAuthProvider: true },
       where: { id },
-      update: { goggleAuthProvider: { create: { sub: data.sub, email: data.email } } },
+      update: { googleAuthProvider: { create: { sub: data.sub, email: data.email } } },
       create: {
         email: data.email,
         login: data.login,
-        goggleAuthProvider: {
+        googleAuthProvider: {
           create: { sub: data.sub, email: data.email },
         },
         confirmationData: {
@@ -104,8 +104,8 @@ export class UsersRepository {
 
   findByGoogleId(sub: string) {
     return this.prisma.user.findFirst({
-      where: { goggleAuthProvider: { sub } },
-      include: { goggleAuthProvider: true },
+      where: { googleAuthProvider: { sub } },
+      include: { googleAuthProvider: true },
     });
   }
 
@@ -118,7 +118,7 @@ export class UsersRepository {
 
   findByEmailWithGoogle(email: string) {
     return this.prisma.user.findFirst({
-      include: { goggleAuthProvider: true },
+      include: { googleAuthProvider: true },
       where: { email },
     });
   }

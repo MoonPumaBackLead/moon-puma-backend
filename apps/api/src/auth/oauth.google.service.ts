@@ -1,20 +1,19 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { UsersRepository } from '@/apps/api/src/users/users.repository';
-import { buildAuthResponse } from '@/apps/api/src/auth/utils/build-auth-response';
 import { GoogleOAuthAdapter } from '@/apps/api/src/adapters/OAuth/goggle/google.service';
 import { CreateGoogleUserDto } from '@/apps/api/src/users/dto/create-google-user.dto';
-import { AuthResponse } from '@/apps/api/src/auth/auth.service';
+import { AuthService } from '@/apps/api/src/auth/auth.service';
+import { CookieData } from '@/apps/api/src/auth/cookie.factory';
 
 @Injectable()
 export class OAuthGoogleService {
   constructor(
-    private readonly jwtService: JwtService,
     private readonly usersRepository: UsersRepository,
     private readonly googleService: GoogleOAuthAdapter,
+    private readonly authService: AuthService,
   ) {}
 
-  async authorize(consentCode: string): Promise<AuthResponse> {
+  async authorize(consentCode: string): Promise<CookieData[]> {
     const info = await this.googleService.exchangeCode(consentCode);
     if (!info) {
       throw new UnauthorizedException();
@@ -30,11 +29,11 @@ export class OAuthGoogleService {
       };
       user = await this.usersRepository.createGoogleProvider(user?.id, newUser);
     } else {
-      if (user.goggleAuthProvider!.email !== info.email) {
-        await this.usersRepository.updateGoggleEmail(user.goggleAuthProvider!.sub, info.email);
+      if (user.googleAuthProvider!.email !== info.email) {
+        await this.usersRepository.updateGoggleEmail(user.googleAuthProvider!.sub, info.email);
       }
     }
 
-    return buildAuthResponse(user, this.jwtService);
+    return this.authService.initiateSession(user.id);
   }
 }

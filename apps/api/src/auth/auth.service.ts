@@ -40,10 +40,23 @@ export class AuthService {
     const accessToken = await this.tokensService.genAccessToken(userId, tokenPairId);
     const refreshToken = await this.tokensService.genRefreshToken(userId, deviceId, tokenPairId);
     //генерим 2 куки
-    const acccessTokenCookie = this.cookieService.genAccessCoookie(accessToken);
+    const accessTokenCookie = this.cookieService.genAccessCoookie(accessToken);
     const refreshTokenCookie = this.cookieService.genRefreshCoookie(refreshToken);
 
-    return [acccessTokenCookie, refreshTokenCookie];
+    return [accessTokenCookie, refreshTokenCookie];
+  }
+
+  async initiateSession(userId: string): Promise<CookieData[]> {
+    const deviceId = uuid();
+    const tokenPairId = uuid();
+
+    await this.sessionsRepository.createSession({
+      deviceId,
+      tokenPairId,
+      user: { connect: { id: userId } },
+    });
+
+    return this.generateCredentials(userId, deviceId, tokenPairId);
   }
 
   async login({ email, password }: LoginDto): Promise<CookieData[]> {
@@ -59,16 +72,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const deviceId = uuid();
-    const tokenPairId = uuid();
-
-    await this.sessionsRepository.createSession({
-      deviceId,
-      tokenPairId,
-      user: { connect: { id: user.id } },
-    });
-
-    return await this.generateCredentials(user.id, deviceId, tokenPairId);
+    return this.initiateSession(user.id);
   }
 
   async changePassword({ password, code }: ChangePasswordDto): Promise<void> {
@@ -148,10 +152,10 @@ export class AuthService {
       throw new UnauthorizedException();
     }
 
-    const newtokenPairId = uuid();
+    const newTokenPairId = uuid();
     try {
       await this.sessionsRepository.updateSession(tokenPairId, {
-        tokenPairId: newtokenPairId,
+        tokenPairId: newTokenPairId,
         deviceId,
         user: { connect: { id: user.id } },
       });
@@ -159,6 +163,6 @@ export class AuthService {
       throw new UnauthorizedException('Refresh token invalid or expired');
     }
 
-    return await this.generateCredentials(user.id, deviceId, newtokenPairId);
+    return await this.generateCredentials(user.id, deviceId, newTokenPairId);
   }
 }
