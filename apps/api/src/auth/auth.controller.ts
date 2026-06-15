@@ -98,7 +98,10 @@ export class AuthController {
   }
 
   @Post('google/login')
-  loginWithGoogle(@Query() { code }: ConsentCodeDto) {
-    return this.authGoogleService.authorize(code);
+  async loginWithGoogle(@Res({ passthrough: true }) response: Response, @Query() { code }: ConsentCodeDto) {
+    const cookies = await this.authGoogleService.authorize(code);
+    cookies.forEach((cookieData) => {
+      response.cookie(cookieData.name, cookieData.val, cookieData.options);
+    });
   }
 }

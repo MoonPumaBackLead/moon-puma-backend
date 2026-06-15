@@ -15,9 +15,17 @@ import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 import { PrismaModule } from '@/apps/api/src/prisma/prisma.module';
 
 @Module({
-  imports: [PrismaModule, PassportModule, UsersModule, ConfigModule, CustomMailerModule, JwtModule.register({})],
+  imports: [
+    PrismaModule,
+    OAuthModule,
+    PassportModule,
+    UsersModule,
+    ConfigModule,
+    CustomMailerModule,
+    JwtModule.register({}),
+  ],
   controllers: [AuthController],
-  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository],
+  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, OAuthGoogleService],
   exports: [AccessTokenGuard],
 })
 export class AuthModule {}
