@@ -17,7 +17,7 @@ export class DateUtil {
     return isAfter(expiredAt, new Date());
   }
 
-  static isAfter(date: Date, dateToCompare:Date): boolean {
+  static isAfter(date: Date, dateToCompare: Date): boolean {
     return isAfter(date, dateToCompare);
   }
 
