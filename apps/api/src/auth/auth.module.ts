@@ -23,9 +23,9 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     CustomMailerModule,
     JwtModule.register({}),
     HttpModule.forFeature({
-      serviceName: 'CustomHttpService',
+      serviceName: 'GoogleRecaptchaHttpService',
       config: {
-        baseURL: 'https://api.example.com',
+        baseURL: 'https://www.google.com/recaptcha/api',
         enableLogging: true,
       },
     }),
