@@ -18,14 +18,7 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
       ],
     }),
     UsersModule,
-    AuthModule,
-    HttpModule.forFeature({
-      serviceName: 'CustomHttpService',
-      config: {
-        baseURL: 'https://api.example.com',
-        enableLogging: true,
-      },
-    }),
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService],

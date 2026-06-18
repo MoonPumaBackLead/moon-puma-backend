@@ -1,10 +1,13 @@
 // recaptcha.guard.ts
-import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { HttpService } from '@/apps/api/src/http/http.service';
 
 @Injectable()
 export class RecaptchaGuard implements CanActivate {
-  constructor(private readonly httpService: HttpService) {}
+  constructor(
+    @Inject('CustomHttpService')
+    private readonly httpService: HttpService
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const { body } = context.switchToHttp().getRequest();

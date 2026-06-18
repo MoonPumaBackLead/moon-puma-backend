@@ -22,7 +22,13 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     ConfigModule,
     CustomMailerModule,
     JwtModule.register({}),
-    HttpModule.forRoot({}),
+    HttpModule.forFeature({
+      serviceName: 'CustomHttpService',
+      config: {
+        baseURL: 'https://api.example.com',
+        enableLogging: true,
+      },
+    }),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, RecaptchaGuard],

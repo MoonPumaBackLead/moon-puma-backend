@@ -1,4 +1,4 @@
-import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { DynamicModule, Global, Module, Provider } from '@nestjs/common';
 import { HttpService, CustomAxiosRequestConfig } from './http.service';
 
 interface ModuleConfig {
