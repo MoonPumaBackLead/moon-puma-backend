@@ -24,3 +24,59 @@ spec:
              runAsUser: 1000         # опционально
            ports:
              - containerPort: PORT_CONTAINER
+           env:
+             - name: MAILER_PASS
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: MAILER_PASS
+             - name: GOOGLE_CLIENT_ID
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: GOOGLE_CLIENT_ID
+             - name: GOOGLE_CLIENT_SECRET
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: GOOGLE_CLIENT_SECRET
+             - name: DATABASE_URL
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: DATABASE_URL
+             - name: JWT_ACCESS_TOKEN_SECRET
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: JWT_ACCESS_TOKEN_SECRET
+             - name: JWT_ACCESS_TOKEN_EXPIRATION_MINS
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: JWT_ACCESS_TOKEN_EXPIRATION_MINS
+             - name: CURRENT_URL
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: CURRENT_URL
+             - name: JWT_REFRESH_TOKEN_SECRET
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: JWT_REFRESH_TOKEN_SECRET
+             - name: JWT_REFRESH_TOKEN_EXPIRATION_DAYS
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: JWT_REFRESH_TOKEN_EXPIRATION_DAYS
+             - name: RECAPTCHA_BACK_KEY
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: RECAPTCHA_BACK_KEY
+             - name: MAILER_ADDR
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-gateway-production-config-secret
+                   key: MAILER_ADDR

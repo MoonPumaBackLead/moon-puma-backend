@@ -28,7 +28,7 @@ export class MailerService {
   }
 
   private recoveryPasswordTemplate(code: string, queryParam: string): string {
-    const baseUrl = this.config.get<string>('CURRENT_URL');
+    const baseUrl = this.config.getOrThrow<string>('CURRENT_URL');
     return `<h1>Password recovery</h1>
  <p>We received a request to reset your password. Follow the link below to set a new one:
      <a href='${baseUrl}?${queryParam}=${code}'>Reset password</a>

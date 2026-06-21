@@ -5,10 +5,8 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { buildAuthResponse } from '@/apps/api/src/auth/utils/build-auth-response';
 import { UsersRepository } from '@/apps/api/src/users/users.repository';
 import * as bcrypt from 'bcryptjs';
-import { JwtService } from '@nestjs/jwt';
 import { LoginDto } from '@/apps/api/src/auth/dto/login.dto';
 import { RegisterDto } from '@/apps/api/src/auth/dto/register.dto';
 import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto';
@@ -16,66 +14,65 @@ import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { MailerService } from '../adapters/mailer/mailer.service';
 import { v4 as uuid } from 'uuid';
 import { ConfirmationData } from '@/libs/prisma';
-import { DateUtil } from '@/apps/api/src/common/date.util';
+import { DateUtil } from '@/apps/api/src/common/utils/date.util';
+import { CookieData, CookieFactory } from '@/apps/api/src/auth/cookie.factory';
+import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
+import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 
-//Максим
-// сгенерить код подтверждения
-// сохранить в бд
-// отправить на почту
-// пройти по ссылке -> если не expired то подтвердили юзера
-// дернуть ендпоинт и подтвердить юзера
-
-// Влад
-// дергает ручку чтобы скиинуть код -> улетает письмо на почту согласно введеному емайлу
-// на мыло прилетело письмо с кодом
-// дергает ручку присылает код и новый пароль //Максим
-
-//     // сгенерить код подтверждения
-//     // сохранить в бд
-//     // отправить на почту
-//     // пройти по ссылке -> если не expired то подтвердили юзера
-//     // дернуть ендпоинт и подтвердить юзера
-//
-//
-//     // Влад
-//     // дергает ручку чтобы скиинуть код -> улетает письмо на почту согласно введеному емайлу
-//     // на мыло прилетело письмо с кодом
-//     // дергает ручку присылает код и новый пароль
-
-// логин флоу
-// нужно отдавать 2 токена
-// нам нужно хранить текущие, так как у нас мультидевайсность/где будем хранить токены/сессии(почитаем про redis)
-// нужен ендпинт для refresh-token который нам отдаст новую пару токенов
-
-// вопросы
-// где и как передает токены(куки, или в теле ответа)
-
-// access token - летает со всеми запросами или почти со всеми
-// refresh token - летает толькл на ендпоинт refresh-token
 type AuthResponse = any;
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly jwtService: JwtService,
     private readonly usersRepository: UsersRepository,
+    private readonly sessionsRepository: SessionsRepository,
     private readonly mailerService: MailerService,
+    private readonly cookieService: CookieFactory,
+    private readonly tokensService: JwtTokensService,
   ) {}
 
   private async hashPassword(password: string) {
     return await bcrypt.hash(password, 10);
   }
 
-  async login({ email, password }: LoginDto): Promise<AuthResponse> {
+  private async generateCredentials(userId: string, deviceId: string, tokenPairId: string): Promise<CookieData[]> {
+    // генерим 2 токена
+    const accessToken = await this.tokensService.genAccessToken(userId, tokenPairId);
+    const refreshToken = await this.tokensService.genRefreshToken(userId, deviceId, tokenPairId);
+    //генерим 2 куки
+    const accessTokenCookie = this.cookieService.genAccessCoookie(accessToken);
+    const refreshTokenCookie = this.cookieService.genRefreshCoookie(refreshToken);
+
+    return [accessTokenCookie, refreshTokenCookie];
+  }
+
+  async initiateSession(userId: string): Promise<CookieData[]> {
+    const deviceId = uuid();
+    const tokenPairId = uuid();
+
+    await this.sessionsRepository.createSession({
+      deviceId,
+      tokenPairId,
+      user: { connect: { id: userId } },
+    });
+
+    return this.generateCredentials(userId, deviceId, tokenPairId);
+  }
+
+  async login({ email, password }: LoginDto): Promise<CookieData[]> {
     const user = await this.usersRepository.findByEmailOrLogin(email, email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+    if (!user.passwordHash) {
+      throw new UnauthorizedException('Password is still not set, use password recovery to do so');
     }
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) {
       throw new UnauthorizedException('Invalid credentials');
     }
-    return buildAuthResponse(user, this.jwtService);
+
+    return this.initiateSession(user.id);
   }
 
   async changePassword({ password, code }: ChangePasswordDto): Promise<void> {
@@ -85,6 +82,28 @@ export class AuthService {
     }
     const passwordHash = await this.hashPassword(password);
     await this.usersRepository.updatePassword(confirmationData.userId, passwordHash);
+  }
+
+  async logout(accessToken: string) {
+    const { userId, tokenPairId } = await this.tokensService.verifyAndDecodeAccessToken(accessToken);
+
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    await this.sessionsRepository.deleteByTokenPairId(tokenPairId);
+  }
+
+  async logoutAll(accessToken: string) {
+    const { userId } = await this.tokensService.verifyAndDecodeAccessToken(accessToken);
+
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    await this.sessionsRepository.deleteAllByUserId(userId);
   }
 
   async register({ username, password, email }: RegisterDto): Promise<AuthResponse> {
@@ -123,5 +142,27 @@ export class AuthService {
     const expiredData = DateUtil.fromNowInHours(1);
     await this.usersRepository.updateRecoveryCode(email, code, expiredData);
     await this.mailerService.sendRecoveryPasswordLink(email, code, '/rec-password');
+  }
+
+  async refreshCredentials(refreshToken: string): Promise<CookieData[]> {
+    const { userId, deviceId, tokenPairId } = await this.tokensService.verifyAndDecodeRefreshToken(refreshToken);
+
+    const user = await this.usersRepository.findById(userId);
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    const newTokenPairId = uuid();
+    try {
+      await this.sessionsRepository.updateSession(tokenPairId, {
+        tokenPairId: newTokenPairId,
+        deviceId,
+        user: { connect: { id: user.id } },
+      });
+    } catch (error) {
+      throw new UnauthorizedException('Refresh token invalid or expired');
+    }
+
+    return await this.generateCredentials(user.id, deviceId, newTokenPairId);
   }
 }

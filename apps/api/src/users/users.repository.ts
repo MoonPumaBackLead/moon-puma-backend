@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma, User } from '@/libs/prisma';
 import { CreateUserDto } from '@/apps/api/src/users/dto/create-user.dto';
+import { CreateGoogleUserDto } from '@/apps/api/src/users/dto/create-google-user.dto';
 
 @Injectable()
 export class UsersRepository {
@@ -80,6 +81,45 @@ export class UsersRepository {
           },
         },
       },
+    });
+  }
+
+  createGoogleProvider(id: string | undefined, data: CreateGoogleUserDto) {
+    return this.prisma.user.upsert({
+      include: { googleAuthProvider: true },
+      where: { id },
+      update: { googleAuthProvider: { create: { sub: data.sub, email: data.email } } },
+      create: {
+        email: data.email,
+        login: data.login,
+        googleAuthProvider: {
+          create: { sub: data.sub, email: data.email },
+        },
+        confirmationData: {
+          create: { isVerified: true },
+        },
+      },
+    });
+  }
+
+  findByGoogleId(sub: string) {
+    return this.prisma.user.findFirst({
+      where: { googleAuthProvider: { sub } },
+      include: { googleAuthProvider: true },
+    });
+  }
+
+  updateGoggleEmail(sub: string, email: string) {
+    return this.prisma.goggleOAuth.update({
+      where: { sub },
+      data: { email },
+    });
+  }
+
+  findByEmailWithGoogle(email: string) {
+    return this.prisma.user.findFirst({
+      include: { googleAuthProvider: true },
+      where: { email },
     });
   }
 

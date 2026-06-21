@@ -1,34 +1,40 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule, ConfigService } from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { JwtSignOptions } from '@nestjs/jwt/index';
 import { PassportModule } from '@nestjs/passport';
-import { JwtModuleOptions } from '@nestjs/jwt/dist/interfaces/jwt-module-options.interface';
-
 import { AuthController } from './auth.controller';
-import { JwtStrategy } from './strategies/jwt.strategy';
 import { AuthService } from './auth.service';
 import { UsersModule } from '../users/users.module';
 import { CustomMailerModule } from '@/apps/api/src/adapters/mailer/mailer.module';
+import { OAuthModule } from '@/apps/api/src/adapters/OAuth/oauth.module';
+import { OAuthGoogleService } from '@/apps/api/src/auth/oauth.google.service';
+import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
+import { CookieFactory } from '@/apps/api/src/auth/cookie.factory';
+import { AccessTokenGuard } from '@/apps/api/src/auth/guards/access-token.guard';
+import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
+import { PrismaModule } from '@/apps/api/src/prisma/prisma.module';
+import { RecaptchaGuard } from '@/apps/api/src/auth/guards/recaptcha.guard';
+import { HttpModule } from '@/apps/api/src/http/http.module';
 
 @Module({
   imports: [
+    PrismaModule,
+    OAuthModule,
     PassportModule,
     UsersModule,
     ConfigModule,
     CustomMailerModule,
-    JwtModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService): Promise<JwtModuleOptions> | JwtModuleOptions => ({
-        secret: config.get<string>('JWT_SECRET'),
-        signOptions: {
-          expiresIn: config.get<JwtSignOptions['expiresIn']>('JWT_EXPIRES_IN', '7d'),
-        },
-      }),
+    JwtModule.register({}),
+    HttpModule.forFeature({
+      serviceName: 'GoogleRecaptchaHttpService',
+      config: {
+        baseURL: 'https://www.google.com/recaptcha/api',
+        enableLogging: true,
+      },
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy],
+  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, OAuthGoogleService, RecaptchaGuard],
+  exports: [AccessTokenGuard],
 })
 export class AuthModule {}
