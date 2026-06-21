@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "ConfirmationData" ADD COLUMN     "recoveryExpiredAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

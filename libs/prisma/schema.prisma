@@ -15,17 +15,40 @@ datasource db {
 }
 
 model User {
-  id    Int     @default(autoincrement()) @id
-  email String  @unique
-  name  String?
-  posts Post[]
+  id                 String            @id @default(uuid()) @db.Uuid
+  email              String            @unique
+  passwordHash       String?
+  login              String?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  confirmationData   ConfirmationData?
+  googleAuthProvider GoggleOAuth?
+  sessions           Session[]
 }
 
-model Post {
-  id        Int      @default(autoincrement()) @id
-  title     String
-  content   String?
-  published Boolean? @default(false)
-  author    User?    @relation(fields: [authorId], references: [id])
-  authorId  Int?
+model GoggleOAuth {
+  sub    String  @id
+  email  String
+  userId String? @unique @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id])
+}
+
+model ConfirmationData {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String?  @unique @db.Uuid
+  confirmationCode  String?
+  recoveryCode      String?
+  isVerified        Boolean
+  expiredAt         DateTime @default(now())
+  recoveryExpiredAt DateTime @default(now())
+  user              User?    @relation(fields: [userId], references: [id])
+}
+
+model Session {
+  deviceId    String   @id @db.Uuid
+  userId      String   @db.Uuid
+  tokenPairId String   @unique @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
