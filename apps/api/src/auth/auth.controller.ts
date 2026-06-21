@@ -14,6 +14,7 @@ import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
 import type { AuthUser } from '@/libs/shared-types';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import { RecaptchaGuard } from '@/apps/api/src/auth/guards/recaptcha.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -28,7 +29,7 @@ export class AuthController {
     return this.authService.register(dto);
   }
 
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(ThrottlerGuard, RecaptchaGuard)
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Res({ passthrough: true }) response: Response, @Body() dto: LoginDto) {

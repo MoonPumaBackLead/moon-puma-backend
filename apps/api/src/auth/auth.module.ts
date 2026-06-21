@@ -13,6 +13,8 @@ import { CookieFactory } from '@/apps/api/src/auth/cookie.factory';
 import { AccessTokenGuard } from '@/apps/api/src/auth/guards/access-token.guard';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 import { PrismaModule } from '@/apps/api/src/prisma/prisma.module';
+import { RecaptchaGuard } from '@/apps/api/src/auth/guards/recaptcha.guard';
+import { HttpModule } from '@/apps/api/src/http/http.module';
 
 @Module({
   imports: [
@@ -23,9 +25,16 @@ import { PrismaModule } from '@/apps/api/src/prisma/prisma.module';
     ConfigModule,
     CustomMailerModule,
     JwtModule.register({}),
+    HttpModule.forFeature({
+      serviceName: 'GoogleRecaptchaHttpService',
+      config: {
+        baseURL: 'https://www.google.com/recaptcha/api',
+        enableLogging: true,
+      },
+    }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, OAuthGoogleService],
+  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, OAuthGoogleService, RecaptchaGuard],
   exports: [AccessTokenGuard],
 })
 export class AuthModule {}
