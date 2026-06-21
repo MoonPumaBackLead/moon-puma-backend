@@ -6,6 +6,8 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { UsersModule } from '../users/users.module';
 import { CustomMailerModule } from '@/apps/api/src/adapters/mailer/mailer.module';
+import { OAuthModule } from '@/apps/api/src/adapters/OAuth/oauth.module';
+import { OAuthGoogleService } from '@/apps/api/src/auth/oauth.google.service';
 import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
 import { CookieFactory } from '@/apps/api/src/auth/cookie.factory';
 import { AccessTokenGuard } from '@/apps/api/src/auth/guards/access-token.guard';
@@ -17,6 +19,7 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
 @Module({
   imports: [
     PrismaModule,
+    OAuthModule,
     PassportModule,
     UsersModule,
     ConfigModule,
@@ -31,7 +34,7 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, RecaptchaGuard],
+  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, OAuthGoogleService, RecaptchaGuard],
   exports: [AccessTokenGuard],
 })
 export class AuthModule {}

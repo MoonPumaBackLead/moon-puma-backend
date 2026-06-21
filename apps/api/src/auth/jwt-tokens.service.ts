@@ -11,7 +11,7 @@ export class JwtTokensService {
     private readonly configService: ConfigService,
   ) {}
 
-  async genAccessToken(userId: string, tokenPairId): Promise<string> {
+  async genAccessToken(userId: string, tokenPairId: string): Promise<string> {
     const tokenPayload = {
       userId,
       tokenPairId,
