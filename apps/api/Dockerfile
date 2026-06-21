@@ -27,11 +27,10 @@ RUN npm install
 COPY --chown=node . .
 
 RUN npm run prisma:generate:client --schema=./libs/prisma/schema.prisma
-RUN npm run prisma:migrate:deploy
 RUN npm run build:${SERVICE}
 
 # Bind to all network interfaces so that it can be mapped to the host OS
 
 EXPOSE ${PORT}
 
-CMD npm run 'start:api'
+CMD npm run prisma:migrate:deploy && npm run 'start:api'
