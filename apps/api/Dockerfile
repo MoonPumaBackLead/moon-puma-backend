@@ -1,5 +1,5 @@
 # Check out https://hub.docker.com/_/node to select a new base image
-FROM node:20.11-alpine
+FROM node:24.15-alpine
 ARG port
 ARG service
 ENV SERVICE=$service
@@ -33,4 +33,5 @@ RUN npm run build:${SERVICE}
 
 EXPOSE ${PORT}
 
-CMD npm run prisma:migrate:deploy && npm run 'start:prod'
+CMD npm run prisma:migrate:deploy && npm run 'start:api'
+#CMD npm run 'start:api'

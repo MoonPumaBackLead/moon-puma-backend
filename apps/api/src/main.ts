@@ -15,6 +15,10 @@ const getDevCorsSettings = () => ({
 const IS_DEV_MODE = process.env.NODE_ENV === 'development';
 
 async function bootstrap() {
+
+  console.log("ENVS", process.env);
+
+
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
   const port = config.getOrThrow<number>('API_PORT', 3001);
@@ -37,4 +41,10 @@ async function bootstrap() {
   await app.listen(port);
   console.log(`API listening on http://localhost:${port}/${prefix}`);
 }
-bootstrap();
+
+try {
+  bootstrap();
+
+} catch (error) {
+  console.error("ERROR:", error);
+}
