@@ -21,7 +21,7 @@ async function bootstrap() {
 
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
-  const port = config.getOrThrow<number>('API_PORT', 3001);
+  const port = process?.env?.PORT ?? config.getOrThrow<number>('API_PORT', 3001) ;
   const prefix = config.getOrThrow<string>('API_PREFIX', 'api/v1');
   const corsOrigin = config.getOrThrow<string>('CORS_ORIGIN', 'http://localhost:3001');
 
