@@ -34,7 +34,15 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, OAuthGoogleService, RecaptchaGuard],
+  providers: [
+    AuthService,
+    JwtTokensService,
+    CookieFactory,
+    AccessTokenGuard,
+    SessionsRepository,
+    OAuthGoogleService,
+    RecaptchaGuard,
+  ],
   exports: [AccessTokenGuard],
 })
 export class AuthModule {}
