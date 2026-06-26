@@ -10,7 +10,7 @@ export class GoogleOAuthAdapter {
   constructor(private readonly config: ConfigService) {
     this.client = new OAuth2Client({
       clientId: this.config.getOrThrow('GOOGLE_CLIENT_ID'),
-      clientSecret: this.config.getOrThrow('GOOGLE_CLIENT_SECRET'),
+      clientSecret: this.config.getOrThrow('GOOGLE_CLIENT_SECRET')
     });
   }
 
@@ -18,7 +18,7 @@ export class GoogleOAuthAdapter {
     return this.client.generateAuthUrl({
       access_type: 'offline',
       prompt: 'consent',
-      scope: ['openid', 'email', 'profile'],
+      scope: ['openid', 'email', 'profile']
     });
   }
 
@@ -30,7 +30,7 @@ export class GoogleOAuthAdapter {
 
     const ticket = await this.client.verifyIdToken({
       idToken: tokens.id_token,
-      audience: this.config.getOrThrow('GOOGLE_CLIENT_ID'),
+      audience: this.config.getOrThrow('GOOGLE_CLIENT_ID')
     });
 
     const payload = ticket.getPayload();

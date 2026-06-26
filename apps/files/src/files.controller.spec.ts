@@ -8,7 +8,7 @@ describe('FilesController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [FilesController],
-      providers: [FilesService],
+      providers: [FilesService]
     }).compile();
 
     filesController = app.get<FilesController>(FilesController);

@@ -15,7 +15,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
         : exception?.response?.message,
       statusCode: status,
       timestamp: new Date().toISOString(),
-      path: request.url,
+      path: request.url
     });
   }
 }

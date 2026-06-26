@@ -27,7 +27,7 @@ export class HttpService {
     console.info(
       `HTTP Response: ${response.status} ${response.config.method?.toUpperCase()} ${response.config.baseURL}${
         response.config.url
-      }`,
+      }`
     );
     return response;
   }

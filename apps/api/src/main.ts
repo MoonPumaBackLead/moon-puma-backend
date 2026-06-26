@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './filters';
 
-const getProdCorsSettings = (corsOrigin:string) => ({ origin: corsOrigin, credentials: true });
+const getProdCorsSettings = (corsOrigin: string) => ({ origin: corsOrigin, credentials: true });
 const getDevCorsSettings = () => ({
   origin: true,
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
@@ -16,13 +16,9 @@ const getDevCorsSettings = () => ({
 const IS_DEV_MODE = process.env.NODE_ENV === 'development';
 
 async function bootstrap() {
-
-  console.log("ENVS", process.env);
-
-
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
-  const port = process?.env?.PORT ?? config.getOrThrow<number>('API_PORT', 3001) ;
+  const port = process?.env?.PORT ?? config.getOrThrow<number>('API_PORT', 3001);
   const prefix = config.getOrThrow<string>('API_PREFIX', 'api/v1');
   const corsOrigin = config.getOrThrow<string>('CORS_ORIGIN', 'http://localhost:3001');
 
@@ -33,8 +29,8 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       transform: true,
-      forbidNonWhitelisted: true,
-    }),
+      forbidNonWhitelisted: true
+    })
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
@@ -56,7 +52,6 @@ async function bootstrap() {
 
 try {
   bootstrap();
-
 } catch (error) {
-  console.error("ERROR:", error);
+  console.error('ERROR:', error);
 }

@@ -25,10 +25,10 @@ export class HttpModule {
       providers: [
         {
           provide: providerName,
-          useValue: httpService,
-        },
+          useValue: httpService
+        }
       ],
-      exports: [providerName],
+      exports: [providerName]
     };
   }
 
@@ -37,14 +37,14 @@ export class HttpModule {
       const moduleConfig: ModuleConfig = {
         module: HttpModule,
         providers: [],
-        exports: [],
+        exports: []
       };
       return options.reduce((acc, option) => {
         const httpService = new HttpService(option.config);
         const providerName = option.serviceName;
         acc.providers.push({
           provide: providerName,
-          useValue: httpService,
+          useValue: httpService
         });
         acc.exports.push(providerName);
         return acc;
@@ -62,10 +62,10 @@ export class HttpModule {
       providers: [
         {
           provide: HttpService,
-          useValue: httpService,
-        },
+          useValue: httpService
+        }
       ],
-      exports: [HttpService],
+      exports: [HttpService]
     };
   }
 
@@ -77,15 +77,15 @@ export class HttpModule {
     const providerName = options.serviceName;
     const provider = {
       provide: providerName,
-      useValue: httpService,
+      useValue: httpService
     } as Provider;
     return {
       module: {
         module: HttpModule,
         providers: [provider],
-        exports: [providerName, HttpModule],
+        exports: [providerName, HttpModule]
       },
-      provider,
+      provider
     };
   }
 }
