@@ -3,6 +3,7 @@ import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './filters';
 
 const getProdCorsSettings = (corsOrigin:string) => ({ origin: corsOrigin, credentials: true });
@@ -37,6 +38,17 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Moon Puma API')
+    .setDescription('REST API документация')
+    .setVersion(process.env.npm_package_version ?? '0.0.0')
+    .addCookieAuth('access_token', { type: 'apiKey', in: 'cookie', name: 'access_token' })
+    .addCookieAuth('refresh_token', { type: 'apiKey', in: 'cookie', name: 'refresh_token' })
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup(`${prefix}/docs`, app, document, {
+    swaggerOptions: { withCredentials: true, persistAuthorization: true }
+  });
 
   await app.listen(port);
   console.log(`API listening on http://localhost:${port}/${prefix}`);
