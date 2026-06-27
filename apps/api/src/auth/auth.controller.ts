@@ -185,6 +185,10 @@ export class AuthController {
     return this.authService.confirm(code);
   }
 
+  @ApiOperation({
+    summary: 'Получение ссылки на окно подтверждения Google'
+  })
+  @ApiOkResponse({ description: 'В теле ответа { url: *ссылка* }' })
   @Get('google/url')
   getGoogleUrl() {
     return {
@@ -192,6 +196,15 @@ export class AuthController {
     };
   }
 
+  @ApiOperation({
+    summary: 'Логин или регистрация по коду согласия пользователя от Google',
+    description:
+      'Принимает код согласия и создает пользователя, если такого email еще нет, потом выдает пару cookie access_token и refresh_token.'
+  })
+  @ApiOkResponse({ description: 'Успешный вход. В ответе Set-Cookie: access_token, refresh_token.' })
+  @ApiUnauthorizedResponse({ description: 'Код согласия невалиден' })
+  @ApiTooManyRequestsResponse({ description: 'Превышен лимит запросов.' })
+  @UseGuards(ThrottlerGuard)
   @Post('google/login')
   async loginWithGoogle(@Res({ passthrough: true }) response: Response, @Query() { code }: ConsentCodeDto) {
     const cookies = await this.authGoogleService.authorize(code);
