@@ -12,7 +12,7 @@ import { RegisterDto } from '@/apps/api/src/auth/dto/register.dto';
 import { RecoverPasswordDto } from '@/apps/api/src/auth/dto/recover-password.dto';
 import { ChangePasswordDto } from '@/apps/api/src/auth/dto/change-password.dto';
 import { MailerService } from '../adapters/mailer/mailer.service';
-import { v4 as uuid } from 'uuid';
+import { randomUUID as uuid } from 'crypto';
 import { ConfirmationData } from '@/libs/prisma';
 import { DateUtil } from '@/apps/api/src/common/utils/date.util';
 import { CookieData, CookieFactory } from '@/apps/api/src/auth/cookie.factory';
