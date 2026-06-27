@@ -6,7 +6,7 @@ import { ConfigService } from '@nestjs/config';
 export class MailerService {
   constructor(
     private readonly mailerService: NestMailerService,
-    private readonly config: ConfigService,
+    private readonly config: ConfigService
   ) {}
 
   async sendEmailWithConfirmationLink(targetEmail: string, code: string) {
@@ -15,7 +15,7 @@ export class MailerService {
 
       subject: 'Email confirmation',
 
-      html: this.emailConfirmationMailTemplate(code),
+      html: this.emailConfirmationMailTemplate(code)
     });
   }
 
@@ -23,7 +23,7 @@ export class MailerService {
     await this.mailerService.sendMail({
       to: targetEmail,
       subject: 'Password recovery',
-      html: this.recoveryPasswordTemplate(code, type),
+      html: this.recoveryPasswordTemplate(code, type)
     });
   }
 

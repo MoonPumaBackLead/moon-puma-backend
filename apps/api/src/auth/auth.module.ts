@@ -29,9 +29,9 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
       serviceName: 'GoogleRecaptchaHttpService',
       config: {
         baseURL: 'https://www.google.com/recaptcha/api',
-        enableLogging: true,
-      },
-    }),
+        enableLogging: true
+      }
+    })
   ],
   controllers: [AuthController],
   providers: [
@@ -41,8 +41,8 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     AccessTokenGuard,
     SessionsRepository,
     OAuthGoogleService,
-    RecaptchaGuard,
+    RecaptchaGuard
   ],
-  exports: [AccessTokenGuard],
+  exports: [AccessTokenGuard]
 })
 export class AuthModule {}

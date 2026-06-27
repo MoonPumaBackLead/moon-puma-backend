@@ -3,7 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  UnauthorizedException,
+  UnauthorizedException
 } from '@nestjs/common';
 import { UsersRepository } from '@/apps/api/src/users/users.repository';
 import * as bcrypt from 'bcryptjs';
@@ -28,7 +28,7 @@ export class AuthService {
     private readonly sessionsRepository: SessionsRepository,
     private readonly mailerService: MailerService,
     private readonly cookieService: CookieFactory,
-    private readonly tokensService: JwtTokensService,
+    private readonly tokensService: JwtTokensService
   ) {}
 
   private async hashPassword(password: string) {
@@ -53,7 +53,7 @@ export class AuthService {
     await this.sessionsRepository.createSession({
       deviceId,
       tokenPairId,
-      user: { connect: { id: userId } },
+      user: { connect: { id: userId } }
     });
 
     return this.generateCredentials(userId, deviceId, tokenPairId);
@@ -118,7 +118,7 @@ export class AuthService {
       email,
       passwordHash,
       confirmationCode,
-      expiredAt: DateUtil.fromNowInDays(1),
+      expiredAt: DateUtil.fromNowInDays(1)
     });
     await this.mailerService.sendEmailWithConfirmationLink(newUser.email, confirmationCode);
   }
@@ -157,7 +157,7 @@ export class AuthService {
       await this.sessionsRepository.updateSession(tokenPairId, {
         tokenPairId: newTokenPairId,
         deviceId,
-        user: { connect: { id: user.id } },
+        user: { connect: { id: user.id } }
       });
     } catch (error) {
       throw new UnauthorizedException('Refresh token invalid or expired');

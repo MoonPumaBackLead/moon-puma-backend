@@ -21,8 +21,8 @@ export class CookieFactory {
         httpOnly: true,
         secure: true,
         path: '/',
-        maxAge: DateUtil.minutesToMilliseconds(this.configService.getOrThrow('JWT_ACCESS_TOKEN_EXPIRATION_MINS')),
-      },
+        maxAge: DateUtil.minutesToMilliseconds(this.configService.getOrThrow('JWT_ACCESS_TOKEN_EXPIRATION_MINS'))
+      }
     };
   }
 
@@ -35,8 +35,8 @@ export class CookieFactory {
         httpOnly: true,
         secure: true,
         path: '/api/v1/auth/refresh-token',
-        maxAge: DateUtil.daysToMilliseconds(this.configService.getOrThrow('JWT_REFRESH_TOKEN_EXPIRATION_DAYS')),
-      },
+        maxAge: DateUtil.daysToMilliseconds(this.configService.getOrThrow('JWT_REFRESH_TOKEN_EXPIRATION_DAYS'))
+      }
     };
   }
 }
