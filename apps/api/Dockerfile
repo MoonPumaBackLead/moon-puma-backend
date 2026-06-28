@@ -19,19 +19,20 @@ WORKDIR /home/node/dist/${SERVICE}
 
 
 
-COPY --chown=node package*.json ./
+#COPY --chown=node package*.json ./
+COPY --chown=node yarn.lock ./
 
-RUN npm install
+RUN yarn install --frozen-lockfile
 
 # Bundle app source code
 COPY --chown=node . .
 
-RUN npm run prisma:generate:client --schema=./libs/prisma/schema.prisma
-RUN npm run build:${SERVICE}
+RUN yarn prisma:generate:client --schema=./libs/prisma/schema.prisma
+RUN yarn build:${SERVICE}
 
 # Bind to all network interfaces so that it can be mapped to the host OS
 
 EXPOSE ${PORT}
 
-CMD npm run prisma:migrate:deploy && npm run 'start:api'
+CMD yarn prisma:migrate:deploy && yarn 'start:api'
 #CMD npm run 'start:api'
