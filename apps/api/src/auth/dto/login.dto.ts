@@ -19,6 +19,7 @@ export class LoginDto {
   /**
    * Токен reCAPTCHA, полученный на фронтенде
    */
-  @IsString()
-  recaptchaValue!: string;
+  // пока отключил рекапчу, включим когда фронт будет готов
+  // @IsString()
+  // recaptchaValue!: string;
 }

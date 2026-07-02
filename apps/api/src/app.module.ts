@@ -5,7 +5,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
-import { HttpModule } from '@/apps/api/src/http/http.module';
+import { PostsModule } from '@/apps/api/src/posts/posts.module';
 
 @Module({
   imports: [
@@ -18,7 +18,8 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
       ]
     }),
     UsersModule,
-    AuthModule
+    AuthModule,
+    PostsModule
   ],
   controllers: [AppController],
   providers: [AppService]

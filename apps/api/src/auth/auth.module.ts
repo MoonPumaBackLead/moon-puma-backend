@@ -43,6 +43,6 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     OAuthGoogleService,
     RecaptchaGuard
   ],
-  exports: [AccessTokenGuard]
+  exports: [AccessTokenGuard, SessionsRepository, JwtTokensService]
 })
 export class AuthModule {}
