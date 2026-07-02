@@ -16,15 +16,19 @@ export class PostsController {
   @Auth()
   @UseInterceptors(FileInterceptor('file'))
   @Post()
-  create(
+  async create(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreatePostDto,
     @UploadedFile(uploadPhotoForPostPipe)
     file: Express.Multer.File
   ) {
-    debugger;
-    console.log(dto, file);
-    // return this.postsService.create(dto, file);
+    return await this.postsService.create(
+      {
+        userId: user.id,
+        description: dto.description
+      },
+      file
+    );
   }
 
   // @UseInterceptors(FileInterceptor('file'))
