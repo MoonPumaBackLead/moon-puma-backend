@@ -1,5 +1,5 @@
 import { FileStorage } from '../storage.interface';
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { ConfigService } from '@nestjs/config';
 
@@ -17,13 +17,11 @@ export class SupabaseStorage implements FileStorage {
   }
 
   async uploadImage(path: string, image: Buffer): Promise<string> {
-    const { error } = await this.supabase.storage.from(this.bucketName).upload(path, image, {
-      contentType: 'image/png'
-    });
+    const { error } = await this.supabase.storage.from(this.bucketName).upload(path, image);
 
     if (error) {
       console.error(error);
-      throw Error('Error during upload');
+      throw new InternalServerErrorException('Error during upload');
     }
 
     return path;
