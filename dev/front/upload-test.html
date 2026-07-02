@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Загрузка файла — тест</title>
+
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      label {
+        font-size: 14px;
+        color: #444;
+        margin-bottom: -6px;
+      }
+      input,
+      textarea {
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-family: inherit;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+      button {
+        padding: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        border: 0;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      pre {
+        background: #f5f5f5;
+        padding: 12px;
+        border-radius: 6px;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Загрузка файла</h1>
+
+    <form id="upload-form">
+      <label for="url">Endpoint (URL)</label>
+      <input id="url" name="url" type="url" value="http://localhost:3001/api/v1/posts" required />
+
+      <label for="file">Файл</label>
+      <input id="file" name="file" type="file" required />
+
+      <label for="description">Описание</label>
+      <textarea id="description" name="description" placeholder="Описание файла"></textarea>
+
+      <button type="submit">Загрузить</button>
+    </form>
+
+    <pre id="result"></pre>
+
+    <script>
+      const form = document.getElementById('upload-form');
+      const result = document.getElementById('result');
+      const button = form.querySelector('button');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const url = form.url.value.trim();
+        const file = form.file.files[0];
+
+        if (!file) {
+          result.textContent = 'Выберите файл.';
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('description', form.description.value);
+
+        button.disabled = true;
+        result.textContent = 'Отправка...';
+
+        try {
+          // Content-Type не задаём вручную — браузер сам выставит
+          // multipart/form-data с корректным boundary.
+          const res = await fetch(url, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData,
+          });
+
+          const text = await res.text();
+          let body;
+          try {
+            body = JSON.parse(text);
+          } catch {
+            body = text;
+          }
+
+          result.textContent =
+            `Статус: ${res.status} ${res.statusText}\n\n` +
+            (typeof body === 'string' ? body : JSON.stringify(body, null, 2));
+        } catch (err) {
+          result.textContent = 'Ошибка запроса: ' + err.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
