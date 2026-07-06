@@ -33,5 +33,5 @@ RUN npm run build:${SERVICE}
 
 EXPOSE ${PORT}
 
-CMD npm run prisma:migrate:deploy && npm run 'start:api'
-#CMD npm run 'start:api'
+#CMD npm run prisma:migrate:deploy && npm run 'start:api'
+CMD npm run 'start:api'
