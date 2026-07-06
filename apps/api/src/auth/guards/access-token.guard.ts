@@ -7,7 +7,7 @@ import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
 export class AccessTokenGuard implements CanActivate {
   constructor(
     private readonly sessionsRepository: SessionsRepository,
-    private readonly jwtTokensService: JwtTokensService,
+    private readonly jwtTokensService: JwtTokensService
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

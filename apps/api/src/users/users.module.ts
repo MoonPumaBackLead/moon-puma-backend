@@ -7,6 +7,6 @@ import { ConfigModule } from '@nestjs/config';
 @Module({
   providers: [UsersService, UsersRepository],
   imports: [PrismaModule, ConfigModule],
-  exports: [UsersRepository],
+  exports: [UsersRepository]
 })
 export class UsersModule {}

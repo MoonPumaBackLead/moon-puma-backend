@@ -5,6 +5,6 @@ import { FilesService } from './files.service';
 @Module({
   imports: [],
   controllers: [FilesController],
-  providers: [FilesService],
+  providers: [FilesService]
 })
 export class FilesModule {}

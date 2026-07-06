@@ -7,7 +7,7 @@ export class RecaptchaGuard implements CanActivate {
   constructor(
     @Inject('GoogleRecaptchaHttpService')
     private readonly httpService: HttpService,
-    private readonly configService: ConfigService,
+    private readonly configService: ConfigService
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -15,7 +15,7 @@ export class RecaptchaGuard implements CanActivate {
 
     const { data } = await this.httpService.post<{ success: boolean }>(
       `/siteverify?response=${body.recaptchaValue}&secret=${this.configService.getOrThrow('RECAPTCHA_BACK_KEY')}`,
-      null,
+      null
     );
 
     if (!data.success) {

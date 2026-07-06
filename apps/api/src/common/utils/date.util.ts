@@ -5,7 +5,7 @@ import {
   addSeconds,
   hoursToMilliseconds,
   isAfter,
-  minutesToMilliseconds,
+  minutesToMilliseconds
 } from 'date-fns';
 
 export class DateUtil {

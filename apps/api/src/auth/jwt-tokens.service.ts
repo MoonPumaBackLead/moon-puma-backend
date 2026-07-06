@@ -8,18 +8,18 @@ import { RefreshTokenPayload } from '@/libs/shared-types/src/refresh-token-paylo
 export class JwtTokensService {
   constructor(
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService,
+    private readonly configService: ConfigService
   ) {}
 
   async genAccessToken(userId: string, tokenPairId: string): Promise<string> {
     const tokenPayload = {
       userId,
-      tokenPairId,
+      tokenPairId
     };
 
     return await this.jwtService.signAsync(tokenPayload, {
       secret: this.configService.getOrThrow('JWT_ACCESS_TOKEN_SECRET'),
-      expiresIn: `${this.configService.getOrThrow('JWT_ACCESS_TOKEN_EXPIRATION_MINS')}Mins`,
+      expiresIn: `${this.configService.getOrThrow('JWT_ACCESS_TOKEN_EXPIRATION_MINS')}Mins`
     });
   }
 
@@ -27,12 +27,12 @@ export class JwtTokensService {
     const tokenPayload: RefreshTokenPayload = {
       userId,
       deviceId,
-      tokenPairId,
+      tokenPairId
     };
 
     return await this.jwtService.signAsync(tokenPayload, {
       secret: this.configService.getOrThrow('JWT_REFRESH_TOKEN_SECRET'),
-      expiresIn: `${this.configService.getOrThrow('JWT_REFRESH_TOKEN_EXPIRATION_DAYS')}Days`,
+      expiresIn: `${this.configService.getOrThrow('JWT_REFRESH_TOKEN_EXPIRATION_DAYS')}Days`
     });
   }
 
@@ -43,7 +43,7 @@ export class JwtTokensService {
 
     try {
       return await this.jwtService.verifyAsync<RefreshTokenPayload>(refreshToken, {
-        secret: this.configService.getOrThrow('JWT_REFRESH_TOKEN_SECRET'),
+        secret: this.configService.getOrThrow('JWT_REFRESH_TOKEN_SECRET')
       });
     } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');
@@ -57,7 +57,7 @@ export class JwtTokensService {
 
     try {
       return await this.jwtService.verifyAsync<AccessTokenPayload>(accessToken, {
-        secret: this.configService.getOrThrow('JWT_ACCESS_TOKEN_SECRET'),
+        secret: this.configService.getOrThrow('JWT_ACCESS_TOKEN_SECRET')
       });
     } catch {
       throw new UnauthorizedException('Invalid or expired access token');
