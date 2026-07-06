@@ -24,6 +24,18 @@ services:
     container_name: moon-puma-api-container
     environment:
       DATABASE_URL: postgresql://moon-puma:moon-puma@db:5432/moon-puma-db?schema=public
+      JWT_ACCESS_TOKEN_SECRET: local_dev_secret_refresh
+      JWT_ACCESS_TOKEN_EXPIRATION_MINS: 15
+      CURRENT_URL: localhost
+      JWT_REFRESH_TOKEN_SECRET: local_dev_secret_access
+      JWT_REFRESH_TOKEN_EXPIRATION_DAYS: 10
+
+      # неопределенные переменные
+      GOOGLE_CLIENT_ID: some
+      RECAPTCHA_BACK_KEY: some
+      MAILER_ADDR: some
+      GOOGLE_CLIENT_SECRET: some
+      MAILER_PASS: some
     build:
       context: .
       dockerfile: apps/api/Dockerfile-dev

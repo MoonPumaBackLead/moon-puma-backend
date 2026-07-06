@@ -120,7 +120,7 @@ export class AuthService {
       confirmationCode,
       expiredAt: DateUtil.fromNowInDays(1)
     });
-    await this.mailerService.sendEmailWithConfirmationLink(newUser.email, confirmationCode);
+    // await this.mailerService.sendEmailWithConfirmationLink(newUser.email, confirmationCode);
   }
 
   async confirm(code: string): Promise<void> {
@@ -141,7 +141,7 @@ export class AuthService {
     const code = uuid();
     const expiredData = DateUtil.fromNowInHours(1);
     await this.usersRepository.updateRecoveryCode(email, code, expiredData);
-    await this.mailerService.sendRecoveryPasswordLink(email, code, '/rec-password');
+    // await this.mailerService.sendRecoveryPasswordLink(email, code, '/rec-password');
   }
 
   async refreshCredentials(refreshToken: string): Promise<CookieData[]> {
