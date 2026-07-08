@@ -2,14 +2,13 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PostsRepository } from '@/apps/api/src/posts/posts.repository';
 import { Prisma } from '@/libs/prisma';
 import { PostData } from '@/apps/api/src/posts/types';
-import { IMAGE_STORAGE } from '@/apps/api/src/adapters/file-storage/storage.interface';
-import { SupabaseStorage } from '@/apps/api/src/adapters/file-storage/supabase/supabase.service';
+import { IMAGE_STORAGE, type FileStorage } from '@/apps/api/src/adapters/file-storage/storage.interface';
 
 @Injectable()
 export class PostsService {
   constructor(
     @Inject(IMAGE_STORAGE)
-    private readonly supabaseStorage: SupabaseStorage,
+    private readonly supabaseStorage: FileStorage,
     private postsRepository: PostsRepository
   ) {}
 
