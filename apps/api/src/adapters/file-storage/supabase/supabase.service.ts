@@ -54,6 +54,6 @@ export class SupabaseStorage implements FileStorage {
   }
 
   getLink(path: string): string {
-    return this.supabase.storage.from(this.bucketName).getPublicUrl(path).data.publicUrl;
+    return this.supabase.storage.from(this.bucketName).getPublicUrl(path)?.data?.publicUrl;
   }
 }
