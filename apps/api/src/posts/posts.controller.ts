@@ -1,4 +1,15 @@
-import { Body, Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  UploadedFile,
+  UseInterceptors
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { CreatePostDto } from './dto/create-post.dto';
 import { PostsService } from '@/apps/api/src/posts/posts.service';
@@ -31,10 +42,10 @@ export class PostsController {
     );
   }
 
-  // @UseInterceptors(FileInterceptor('file'))
-  // create(@Body() dto: CreatePostDto) {
-  //   debugger;
-  //   console.log(dto);
-  //   // return this.authService.register(dto);
-  // }
+  @Auth()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Delete(':id')
+  async remove(@CurrentUser('id') userId: string, @Param('id', ParseUUIDPipe) id: string) {
+    await this.postsService.delete(id, userId);
+  }
 }

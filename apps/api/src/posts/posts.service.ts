@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PostsRepository } from '@/apps/api/src/posts/posts.repository';
 import { Prisma } from '@/libs/prisma';
 import { PostData } from '@/apps/api/src/posts/types';
@@ -6,6 +6,8 @@ import { IMAGE_STORAGE, type FileStorage } from '@/apps/api/src/adapters/file-st
 
 @Injectable()
 export class PostsService {
+  private readonly logger = new Logger(PostsService.name);
+
   constructor(
     @Inject(IMAGE_STORAGE)
     private readonly supabaseStorage: FileStorage,
@@ -24,6 +26,34 @@ export class PostsService {
       user: { connect: { id: userId } }
     };
 
-    await this.postsRepository.create(post);
+    return this.postsRepository.create(post);
+  }
+
+  async delete(postId: string, userId: string): Promise<void> {
+    const post = await this.postsRepository.findById(postId);
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
+    if (post.userId !== userId) {
+      throw new ForbiddenException('You can delete only your own posts');
+    }
+
+    await this.postsRepository.delete(postId);
+
+    if (post.imageUrl) {
+      try {
+        const index = post.imageUrl.indexOf('/images/');
+        const path = post.imageUrl.slice(index + 1);
+        const deleted = await this.supabaseStorage.delete(path);
+
+        if (!deleted) {
+          this.logger.error(`Failed to delete image from storage for post ${postId}: ${post.imageUrl}`);
+        }
+      } catch (error) {
+        this.logger.error(`Error while deleting image from storage for post ${postId}`, error);
+      }
+    }
   }
 }
