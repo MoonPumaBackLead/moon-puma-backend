@@ -2,11 +2,13 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UploadedFile,
   UseInterceptors
 } from '@nestjs/common';
@@ -18,11 +20,28 @@ import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decor
 import type { AuthUser } from '@/libs/shared-types';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { uploadPhotoForPostPipe } from './pipes/upload-photo-for-post.pipe';
+import { Paginated } from '@/libs/shared-types/src';
+import { ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
+import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 
 @ApiTags('posts')
 @Controller('posts')
 export class PostsController {
-  constructor(private readonly postsService: PostsService) {}
+  constructor(
+    private readonly postsService: PostsService,
+    private readonly postsQueryRepo: PostsQueryRepo
+  ) {}
+
+  //TODO: docs and validation
+  @Get()
+  async getPosts(@Query('page') page: number): Promise<Paginated<ViewPostDto>> {
+    return await this.postsQueryRepo.findMany(page);
+  }
+
+  @Get('/:userId')
+  async getPostsOfUser(@Param() userId: string, @Query('page') page: number): Promise<Paginated<ViewPostDto>> {
+    return await this.postsQueryRepo.findManyOfUser(userId, page);
+  }
 
   @Auth()
   @UseInterceptors(FileInterceptor('file'))
