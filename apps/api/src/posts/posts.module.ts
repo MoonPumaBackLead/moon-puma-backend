@@ -6,9 +6,10 @@ import { ConfigModule } from '@nestjs/config';
 import { PostsController } from '@/apps/api/src/posts/posts.controller';
 import { AuthModule } from '@/apps/api/src/auth/auth.module';
 import { StorageModule } from '@/apps/api/src/adapters/file-storage/storage.module';
+import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 
 @Module({
-  providers: [PostsService, PostsRepository],
+  providers: [PostsService, PostsRepository, PostsQueryRepo],
   imports: [PrismaModule, ConfigModule, AuthModule, StorageModule],
   controllers: [PostsController],
   exports: [PostsRepository]

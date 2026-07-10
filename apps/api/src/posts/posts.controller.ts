@@ -12,7 +12,7 @@ import {
   UploadedFile,
   UseInterceptors
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CreatePostDto } from './dto/create-post.dto';
 import { PostsService } from '@/apps/api/src/posts/posts.service';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -21,7 +21,7 @@ import type { AuthUser } from '@/libs/shared-types';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { uploadPhotoForPostPipe } from './pipes/upload-photo-for-post.pipe';
 import { Paginated } from '@/libs/shared-types/src';
-import { ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
+import { PageNumber, UserId, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 
 @ApiTags('posts')
@@ -32,14 +32,26 @@ export class PostsController {
     private readonly postsQueryRepo: PostsQueryRepo
   ) {}
 
-  //TODO: docs and validation
+  @ApiOperation({
+    summary: 'Получение всех постов',
+    description: 'Выдает 4(по умолчанию) последних глобально созданных поста'
+  })
+  @ApiQuery({ name: 'page' })
+  @ApiOkResponse({ description: 'Возвращает список постов с пагинацией' })
   @Get()
-  async getPosts(@Query('page') page: number): Promise<Paginated<ViewPostDto>> {
+  async getPosts(@Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
     return await this.postsQueryRepo.findMany(page);
   }
 
+  @ApiOperation({
+    summary: 'Получение постов выбранного пользователя',
+    description: 'Выдает 8(по умолчанию) постов принадлежащих пользователю с ID из URL'
+  })
+  @ApiParam({ name: 'userId' })
+  @ApiQuery({ name: 'page' })
+  @ApiOkResponse({ description: 'Возвращает список постов с пагинацией' })
   @Get('/:userId')
-  async getPostsOfUser(@Param() userId: string, @Query('page') page: number): Promise<Paginated<ViewPostDto>> {
+  async getPostsOfUser(@Param() { userId }: UserId, @Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
     return await this.postsQueryRepo.findManyOfUser(userId, page);
   }
 

@@ -21,6 +21,7 @@ export class PostsQueryRepo {
     const posts = await this.prisma.post.findMany({
       take: this.pageSizeForUser,
       skip: this.pageSizeForUser * (pageNumber - 1),
+      orderBy: { createdAt: 'desc' },
       where: { userId: userId }
     });
 
@@ -31,7 +32,8 @@ export class PostsQueryRepo {
     const postCount = await this.prisma.post.count();
     const posts = await this.prisma.post.findMany({
       take: this.pageSize,
-      skip: this.pageSize * (pageNumber - 1)
+      skip: this.pageSize * (pageNumber - 1),
+      orderBy: { createdAt: 'desc' }
     });
 
     return Paginate<ViewPostDto>(posts, pageNumber, this.pageSize, postCount);
