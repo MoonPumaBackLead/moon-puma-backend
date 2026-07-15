@@ -2,6 +2,7 @@ import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } fro
 import { PostsRepository } from '@/apps/api/src/posts/posts.repository';
 import { Prisma } from '@/libs/prisma';
 import { PostData } from '@/apps/api/src/posts/types';
+import { UpdatePostDto } from '@/apps/api/src/posts/dto/update-post.dto';
 import { IMAGE_STORAGE, type FileStorage } from '@/apps/api/src/adapters/file-storage/storage.interface';
 
 @Injectable()
@@ -27,6 +28,20 @@ export class PostsService {
     };
 
     return this.postsRepository.create(post);
+  }
+
+  async update(postId: string, userId: string, data: UpdatePostDto) {
+    const post = await this.postsRepository.findById(postId);
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
+    if (post.userId !== userId) {
+      throw new ForbiddenException('You can edit only your own posts');
+    }
+
+    return this.postsRepository.update(postId, { description: data.description });
   }
 
   async delete(postId: string, userId: string): Promise<void> {
