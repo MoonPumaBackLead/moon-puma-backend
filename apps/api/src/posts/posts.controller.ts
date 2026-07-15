@@ -26,8 +26,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse
 } from '@nestjs/swagger';
-import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
+import { CreateOrUpdatePostDto } from './dto/create-or-update-post.dto';
 import { PostsService } from '@/apps/api/src/posts/posts.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
@@ -55,7 +54,7 @@ export class PostsController {
   @ApiCookieAuth('access_token')
   @ApiOperation({
     summary: 'Создание поста',
-    description: 'Загружает картинку (JPEG/PNG, до 20 МБ) в хранилище и создаёт пост от имени текущего пользователя.'
+    description: 'Загружает картинку (JPEG/PNG, до 20 МБ) в хранилище и создаёт пост для текущего пользователя.'
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
@@ -76,7 +75,7 @@ export class PostsController {
   @Post()
   async create(
     @CurrentUser() user: AuthUser,
-    @Body() dto: CreatePostDto,
+    @Body() dto: CreateOrUpdatePostDto,
     @UploadedFile(uploadPhotoForPostPipe)
     file: Express.Multer.File
   ) {
@@ -105,7 +104,7 @@ export class PostsController {
   async update(
     @CurrentUser('id') userId: string,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: UpdatePostDto
+    @Body() dto: CreateOrUpdatePostDto
   ) {
     return await this.postsService.update(id, userId, dto);
   }
