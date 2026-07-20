@@ -16,6 +16,10 @@ export class PostsRepository {
     return this.prisma.post.create({ data });
   }
 
+  async update(id: string, data: Prisma.PostUpdateInput) {
+    return this.prisma.post.update({ where: { id }, data });
+  }
+
   async delete(id: string) {
     return this.prisma.post.delete({ where: { id } });
   }
