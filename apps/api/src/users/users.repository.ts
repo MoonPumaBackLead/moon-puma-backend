@@ -119,7 +119,7 @@ export class UsersRepository {
   findByEmailWithGoogle(email: string) {
     return this.prisma.user.findFirst({
       include: { googleAuthProvider: true },
-      where: { email }
+      where: { email } //TODO: only confirmed?
     });
   }
 

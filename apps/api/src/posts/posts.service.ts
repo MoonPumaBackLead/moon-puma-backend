@@ -2,8 +2,8 @@ import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } fro
 import { PostsRepository } from '@/apps/api/src/posts/posts.repository';
 import { Prisma } from '@/libs/prisma';
 import { PostData } from '@/apps/api/src/posts/types';
-import { UpdatePostDto } from '@/apps/api/src/posts/dto/update-post.dto';
 import { IMAGE_STORAGE, type FileStorage } from '@/apps/api/src/adapters/file-storage/storage.interface';
+import { CreateOrUpdatePostDto } from '@/apps/api/src/posts/dto/create-or-update-post.dto';
 
 @Injectable()
 export class PostsService {
@@ -30,7 +30,7 @@ export class PostsService {
     return this.postsRepository.create(post);
   }
 
-  async update(postId: string, userId: string, data: UpdatePostDto) {
+  async update(postId: string, userId: string, data: CreateOrUpdatePostDto) {
     const post = await this.postsRepository.findById(postId);
 
     if (!post) {
