@@ -10,7 +10,7 @@ import {
   Patch,
   Post,
   Query,
-  UploadedFile,
+  UploadedFiles,
   UseInterceptors
 } from '@nestjs/common';
 import {
@@ -31,11 +31,11 @@ import {
 } from '@nestjs/swagger';
 import { CreateOrUpdatePostDto } from './dto/create-or-update-post.dto';
 import { PostsService } from '@/apps/api/src/posts/posts.service';
-import { FileInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
 import type { AuthUser } from '@/libs/shared-types';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
-import { uploadPhotoForPostPipe } from './pipes/upload-photo-for-post.pipe';
+import { MAX_IMAGES_PER_POST, uploadPhotosForPostPipe } from './pipes/upload-photos-for-post.pipe';
 import { Paginated } from '@/libs/shared-types/src';
 import { PageNumber, UserId, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
@@ -46,7 +46,7 @@ const postResponseSchema = {
     id: { type: 'string', format: 'uuid' },
     userId: { type: 'string', format: 'uuid' },
     description: { type: 'string' },
-    imageUrl: { type: 'string', nullable: true },
+    imageUrls: { type: 'array', items: { type: 'string' } },
     createdAt: { type: 'string', format: 'date-time' },
     updatedAt: { type: 'string', format: 'date-time' }
   }
@@ -86,37 +86,44 @@ export class PostsController {
   @ApiCookieAuth('access_token')
   @ApiOperation({
     summary: 'Создание поста',
-    description: 'Загружает картинку (JPEG/PNG, до 20 МБ) в хранилище и создаёт пост для текущего пользователя.'
+    description: `Загружает от 1 до ${MAX_IMAGES_PER_POST} картинок (JPEG/PNG, до 20 МБ каждая) в хранилище и создаёт пост для текущего пользователя. Картинки передаются в повторяющемся поле \`files\`.`
   })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
       type: 'object',
-      required: ['file'],
+      required: ['files', 'description'],
       properties: {
-        file: { type: 'string', format: 'binary', description: 'Картинка поста (JPEG/PNG, до 20 МБ)' },
-        description: { type: 'string', maxLength: 500, description: 'Описание поста' }
+        files: {
+          type: 'array',
+          maxItems: MAX_IMAGES_PER_POST,
+          items: { type: 'string', format: 'binary' },
+          description: `Картинки поста (JPEG/PNG, до 20 МБ каждая, максимум ${MAX_IMAGES_PER_POST} шт.)`
+        },
+        description: { type: 'string', minLength: 1, maxLength: 500, description: 'Описание поста' }
       }
     }
   })
   @ApiCreatedResponse({ description: 'Пост создан.', schema: postResponseSchema })
-  @ApiBadRequestResponse({ description: 'Файл отсутствует, неверный формат/размер или ошибка валидации описания.' })
+  @ApiBadRequestResponse({
+    description: `Файлы отсутствуют, их больше ${MAX_IMAGES_PER_POST}, неверный формат/размер или ошибка валидации описания.`
+  })
   @ApiUnauthorizedResponse({ description: 'Отсутствует или недействителен access_token.' })
   @Auth()
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FilesInterceptor('files', MAX_IMAGES_PER_POST))
   @Post()
   async create(
     @CurrentUser() user: AuthUser,
     @Body() dto: CreateOrUpdatePostDto,
-    @UploadedFile(uploadPhotoForPostPipe)
-    file: Express.Multer.File
+    @UploadedFiles(uploadPhotosForPostPipe)
+    files: Express.Multer.File[]
   ) {
     return await this.postsService.create(
       {
         userId: user.id,
         description: dto.description
       },
-      file
+      files
     );
   }
 

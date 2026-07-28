@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Загрузка файла — тест</title>
+    <title>Создание поста — тест</title>
 
     <style>
       body {
@@ -73,6 +73,14 @@
         font-size: 14px;
         background: #6b7280;
       }
+      .hint {
+        font-size: 13px;
+        color: #6b7280;
+        margin-top: -6px;
+      }
+      .hint.error {
+        color: #dc2626;
+      }
     </style>
   </head>
   <body>
@@ -97,17 +105,18 @@
 
     <hr />
 
-    <h1>Загрузка файла</h1>
+    <h1>Создание поста</h1>
 
     <form id="upload-form">
       <label for="url">Endpoint (URL)</label>
       <input id="url" name="url" type="url" value="http://localhost:3001/api/v1/posts" required />
 
-      <label for="file">Файл</label>
-      <input id="file" name="file" type="file" required />
+      <label for="files">Картинки (JPEG/PNG, до 10 шт.)</label>
+      <input id="files" name="files" type="file" accept="image/jpeg,image/png" multiple required />
+      <span class="hint" id="files-hint">Файлы не выбраны</span>
 
       <label for="description">Описание</label>
-      <textarea id="description" name="description" placeholder="Описание файла"></textarea>
+      <textarea id="description" name="description" placeholder="Описание поста"></textarea>
 
       <button type="submit">Загрузить</button>
     </form>
@@ -130,7 +139,7 @@
         try {
           const res = await fetch(`${API_BASE}/auth/me`, {
             method: 'GET',
-            credentials: 'include',
+            credentials: 'include'
           });
 
           if (res.ok) {
@@ -163,8 +172,8 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               email: loginForm.email.value.trim(),
-              password: loginForm.password.value,
-            }),
+              password: loginForm.password.value
+            })
           });
 
           const text = await res.text();
@@ -186,7 +195,7 @@
         try {
           const res = await fetch(`${API_BASE}/auth/logout`, {
             method: 'POST',
-            credentials: 'include',
+            credentials: 'include'
           });
           authResult.textContent = `Выход — статус: ${res.status} ${res.statusText}`;
         } catch (err) {
@@ -199,24 +208,46 @@
 
       refreshSession();
 
-      // --- Загрузка файла ------------------------------------------------
+      // --- Создание поста ------------------------------------------------
+      const MAX_IMAGES = 10;
+
       const form = document.getElementById('upload-form');
       const result = document.getElementById('result');
       const button = form.querySelector('button');
+      const filesInput = document.getElementById('files');
+      const filesHint = document.getElementById('files-hint');
+
+      filesInput.addEventListener('change', () => {
+        const files = [...filesInput.files];
+        const tooMany = files.length > MAX_IMAGES;
+
+        filesHint.classList.toggle('error', tooMany);
+        filesHint.textContent = !files.length
+          ? 'Файлы не выбраны'
+          : `Выбрано ${files.length} из ${MAX_IMAGES}: ${files.map((f) => f.name).join(', ')}` +
+            (tooMany ? ` — лишние ${files.length - MAX_IMAGES} сервер отклонит` : '');
+      });
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const url = form.url.value.trim();
-        const file = form.file.files[0];
+        const files = [...filesInput.files];
 
-        if (!file) {
-          result.textContent = 'Выберите файл.';
+        if (!files.length) {
+          result.textContent = 'Выберите хотя бы одну картинку.';
           return;
         }
 
+        if (files.length > MAX_IMAGES) {
+          result.textContent = `Максимум ${MAX_IMAGES} картинок, выбрано ${files.length}.`;
+          return;
+        }
+
+        // Все картинки уходят в одном повторяющемся поле `files` —
+        // на бэке его читает FilesInterceptor('files', 10).
         const formData = new FormData();
-        formData.append('file', file);
+        files.forEach((file) => formData.append('files', file));
         formData.append('description', form.description.value);
 
         button.disabled = true;
@@ -228,7 +259,7 @@
           const res = await fetch(url, {
             method: 'POST',
             credentials: 'include',
-            body: formData,
+            body: formData
           });
 
           const text = await res.text();
