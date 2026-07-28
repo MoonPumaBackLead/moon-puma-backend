@@ -6,8 +6,8 @@ import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class PostsQueryRepo {
-  pageSizeForUser: number; // TODO: better naming
-  pageSize: number;
+  private readonly pageSizeForUser: number; // TODO: better naming
+  private readonly pageSize: number;
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService
@@ -37,5 +37,11 @@ export class PostsQueryRepo {
     });
 
     return Paginate<ViewPostDto>(posts, pageNumber, this.pageSize, postCount);
+  }
+
+  async getPostById(postId: string): Promise<ViewPostDto | null> {
+    return this.prisma.post.findFirst({
+      where: { id: postId }
+    });
   }
 }

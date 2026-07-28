@@ -5,11 +5,13 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
   Query,
+  UnauthorizedException,
   UploadedFile,
   UseInterceptors
 } from '@nestjs/common';
@@ -69,6 +71,32 @@ export class PostsController {
   @Get()
   async getPosts(@Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
     return await this.postsQueryRepo.findMany(page);
+  }
+
+  @ApiOperation({
+    summary: 'Получение поста',
+    description: 'Получение поста по его id через query параметр'
+  })
+  @ApiQuery({
+    name: 'id',
+    format: 'uuid',
+    description: 'Идентификатор поста',
+    required: true,
+    type: String
+  })
+  @ApiOkResponse({ description: 'В ответе сущность поста' })
+  @ApiBadRequestResponse({ description: 'Некорректный id.' })
+  @ApiNotFoundResponse({ description: 'Пост не найден.' })
+  @HttpCode(HttpStatus.OK)
+  @Get('by-id')
+  async get(@Query('id', ParseUUIDPipe) id: string) {
+    const post = await this.postsQueryRepo.getPostById(id);
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
+    return post;
   }
 
   @ApiOperation({
