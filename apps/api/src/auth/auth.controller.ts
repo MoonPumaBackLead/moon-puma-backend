@@ -138,22 +138,6 @@ export class AuthController {
     });
   }
 
-  @ApiCookieAuth('access_token')
-  @ApiOperation({
-    summary: 'Текущий пользователь',
-    description: 'Возвращает данные авторизованного пользователя по access_token.'
-  })
-  @ApiOkResponse({
-    description: 'Данные текущего пользователя.',
-    schema: { type: 'object', properties: { id: { type: 'string' } } }
-  })
-  @ApiUnauthorizedResponse({ description: 'Отсутствует или недействителен access_token.' })
-  @Auth()
-  @Get('me')
-  me(@CurrentUser() user: AuthUser) {
-    return user;
-  }
-
   @ApiOperation({
     summary: 'Смена пароля по коду восстановления',
     description: 'Устанавливает новый пароль по коду восстановления из письма. Тело ответа пустое.'

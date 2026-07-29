@@ -12,7 +12,7 @@ describe('AuthService', () => {
     findByGoogleId: jest.fn(),
     findByEmailWithGoogle: jest.fn(),
     createGoogleProvider: jest.fn(),
-    updateGoggleEmail: jest.fn(),
+    updateGoggleEmail: jest.fn()
   };
   const googleService = { exchangeCode: jest.fn() };
   const authService = { initiateSession: jest.fn() };
@@ -23,8 +23,8 @@ describe('AuthService', () => {
         OAuthGoogleService,
         { provide: UsersRepository, useValue: usersRepository },
         { provide: GoogleOAuthAdapter, useValue: googleService },
-        { provide: AuthService, useValue: authService },
-      ],
+        { provide: AuthService, useValue: authService }
+      ]
     }).compile();
     oauthGoogleService = module.get<OAuthGoogleService>(OAuthGoogleService);
     jest.clearAllMocks();
@@ -41,14 +41,14 @@ describe('AuthService', () => {
       googleService.exchangeCode.mockResolvedValue({
         sub: 'google-sub',
         email: 'test@test.com',
-        given_name: 'John',
+        given_name: 'John'
       });
 
       usersRepository.findByGoogleId.mockResolvedValue(null);
       usersRepository.findByEmailWithGoogle.mockResolvedValue(null);
 
       usersRepository.createGoogleProvider.mockResolvedValue({
-        id: 'user-id',
+        id: 'user-id'
       });
 
       authService.initiateSession.mockResolvedValue([{ name: 'access' }, { name: 'refresh' }]);
@@ -60,8 +60,8 @@ describe('AuthService', () => {
         expect.objectContaining({
           sub: 'google-sub',
           email: 'test@test.com',
-          login: 'John',
-        }),
+          login: 'John'
+        })
       );
 
       expect(authService.initiateSession).toHaveBeenCalledWith('user-id');
@@ -73,17 +73,17 @@ describe('AuthService', () => {
       googleService.exchangeCode.mockResolvedValue({
         sub: 'google-sub',
         email: 'test@test.com',
-        given_name: 'John',
+        given_name: 'John'
       });
 
       usersRepository.findByGoogleId.mockResolvedValue(null);
 
       usersRepository.findByEmailWithGoogle.mockResolvedValue({
-        id: 'existing-user-id',
+        id: 'existing-user-id'
       });
 
       usersRepository.createGoogleProvider.mockResolvedValue({
-        id: 'existing-user-id',
+        id: 'existing-user-id'
       });
 
       authService.initiateSession.mockResolvedValue([{ name: 'access' }, { name: 'refresh' }]);
@@ -93,8 +93,8 @@ describe('AuthService', () => {
       expect(usersRepository.createGoogleProvider).toHaveBeenCalledWith(
         'existing-user-id',
         expect.objectContaining({
-          sub: 'google-sub',
-        }),
+          sub: 'google-sub'
+        })
       );
     });
 
@@ -102,15 +102,15 @@ describe('AuthService', () => {
       googleService.exchangeCode.mockResolvedValue({
         sub: 'google-sub',
         email: 'new@test.com',
-        given_name: 'John',
+        given_name: 'John'
       });
 
       usersRepository.findByGoogleId.mockResolvedValue({
         id: 'user-id',
         googleAuthProvider: {
           sub: 'google-sub',
-          email: 'old@test.com',
-        },
+          email: 'old@test.com'
+        }
       });
 
       authService.initiateSession.mockResolvedValue([{ name: 'access' }, { name: 'refresh' }]);
@@ -126,15 +126,15 @@ describe('AuthService', () => {
       googleService.exchangeCode.mockResolvedValue({
         sub: 'google-sub',
         email: 'test@test.com',
-        given_name: 'John',
+        given_name: 'John'
       });
 
       usersRepository.findByGoogleId.mockResolvedValue({
         id: 'user-id',
         googleAuthProvider: {
           sub: 'google-sub',
-          email: 'test@test.com',
-        },
+          email: 'test@test.com'
+        }
       });
 
       authService.initiateSession.mockResolvedValue([{ name: 'access' }, { name: 'refresh' }]);
