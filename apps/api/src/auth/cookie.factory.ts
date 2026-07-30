@@ -17,9 +17,10 @@ export class CookieFactory {
       name: 'access_token',
       val: token,
       options: {
-        sameSite: 'lax',
+        sameSite: 'none',
         httpOnly: true,
         secure: true,
+        domain: '.moonpuma.site',
         path: '/',
         maxAge: DateUtil.minutesToMilliseconds(this.configService.getOrThrow('JWT_ACCESS_TOKEN_EXPIRATION_MINS'))
       }
@@ -31,9 +32,10 @@ export class CookieFactory {
       name: 'refresh_token',
       val: token,
       options: {
-        sameSite: 'lax',
+        sameSite: 'none',
         httpOnly: true,
         secure: true,
+        domain: '.moonpuma.site',
         path: '/api/v1/auth/refresh-token',
         maxAge: DateUtil.daysToMilliseconds(this.configService.getOrThrow('JWT_REFRESH_TOKEN_EXPIRATION_DAYS'))
       }
