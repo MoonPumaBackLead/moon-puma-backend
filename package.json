@@ -10,7 +10,7 @@
     "build:api": "nest build",
     "format": "prettier --write \"apps/**/*.ts\" \"libs/**/*.ts\"",
     "start": "nest start",
-    "start:api": "nest start",
+    "start:api": "node --max-old-space-size=8192 dist/apps/api/main.js",
     "start:dev": "cross-env NODE_ENV=development nest start --watch",
     "start:debug": "cross-env NODE_ENV=development nest start --debug --watch",
     "start:prod": "node dist/apps/api/main",

@@ -16,6 +16,7 @@ const getDevCorsSettings = () => ({
 const IS_DEV_MODE = process.env.NODE_ENV === 'development';
 
 async function bootstrap() {
+  console.log("ENVS", process.env);
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
   const port = process?.env?.PORT ?? config.getOrThrow<number>('API_PORT', 3001);
