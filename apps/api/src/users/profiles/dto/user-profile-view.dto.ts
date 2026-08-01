@@ -6,7 +6,7 @@ export class ProfileViewDto {
   email: string;
   firstName: string | null;
   lastName: string | null;
-  birthDate: Date | null;
+  birthDate: string | null;
   country: string | null;
   city: string | null;
   description: string | null;
@@ -19,7 +19,7 @@ export class ProfileViewDto {
       email: profile.user.email,
       firstName: profile.firstName,
       lastName: profile.lastName,
-      birthDate: profile.birthDate,
+      birthDate: profile.birthDate?.toDateString() ?? null,
       country: profile.country,
       city: profile.city,
       description: profile.aboutMe,

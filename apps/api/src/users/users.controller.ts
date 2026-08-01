@@ -38,7 +38,7 @@ const profileResponseSchema = {
     email: { type: 'string', format: 'isEmail' },
     firstName: { type: 'string', nullable: true },
     lastName: { type: 'string', nullable: true },
-    birthDate: { type: 'string', format: 'date-time', nullable: true }, //TODO формат даты
+    birthDate: { type: 'string', format: 'date-time', nullable: true },
     country: { type: 'string', nullable: true },
     city: { type: 'string', nullable: true },
     description: { type: 'string', nullable: true },

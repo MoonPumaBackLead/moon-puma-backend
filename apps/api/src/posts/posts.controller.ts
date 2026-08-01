@@ -116,7 +116,7 @@ export class PostsController {
         userId: user.id,
         description: dto.description
       },
-      file //TODO несколько фото
+      file
     );
   }
 
