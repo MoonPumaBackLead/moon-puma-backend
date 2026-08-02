@@ -16,7 +16,8 @@ export class SupabaseStorage implements FileStorage {
     this.bucketName = this.config.getOrThrow<string>('SUPABASE_BUCKET');
   }
 
-  async uploadImage(path: string, image: Buffer): Promise<string> {
+  async uploadImage(fileName: string, image: Buffer): Promise<string> {
+    const path = 'images/' + fileName + Date.now().toString();
     const { error } = await this.supabase.storage.from(this.bucketName).upload(path, image);
 
     if (error) {

@@ -4,21 +4,17 @@ import { Prisma } from '@/libs/prisma';
 import { ProfilesRepository } from '@/apps/api/src/users/profiles/profiles.repository';
 import { UpdateProfileDto } from '@/apps/api/src/users/profiles/dto/update-profile.dto';
 import { DateUtil } from '@/apps/api/src/common/utils/date.util';
-import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class ProfilesService {
   private readonly logger = new Logger(ProfilesService.name);
-  private readonly minimumAge: number;
+  private readonly minimumAge: number = 13;
 
   constructor(
     @Inject(IMAGE_STORAGE)
     private readonly supabaseStorage: FileStorage,
-    private readonly profilesRepository: ProfilesRepository,
-    private readonly config: ConfigService
-  ) {
-    this.minimumAge = this.config.getOrThrow('MINIMUM_AGE_TO_CREATE_PROFILE', 13);
-  }
+    private readonly profilesRepository: ProfilesRepository
+  ) {}
 
   async editProfile(userId: string, data: UpdateProfileDto) {
     if (!DateUtil.isOldEnough(data.dateOfBirth, this.minimumAge)) {
@@ -35,7 +31,7 @@ export class ProfilesService {
   async addImage(userId: string, file: Express.Multer.File) {
     const { originalname } = file;
 
-    const path = await this.supabaseStorage.uploadImage('images/' + originalname + Date.now().toString(), file.buffer);
+    const path = await this.supabaseStorage.uploadImage(originalname, file.buffer);
     const imageUrl = this.supabaseStorage.getLink(path);
     const updatePhoto: Prisma.ProfileUpdateInput = { imageUrl };
 

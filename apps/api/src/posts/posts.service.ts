@@ -19,7 +19,7 @@ export class PostsService {
     const { userId, description } = data;
     const { originalname } = file;
 
-    const path = await this.supabaseStorage.uploadImage('images/' + originalname + Date.now().toString(), file.buffer);
+    const path = await this.supabaseStorage.uploadImage(originalname, file.buffer);
     const imageUrl = this.supabaseStorage.getLink(path);
     const post: Prisma.PostCreateInput = {
       description,
