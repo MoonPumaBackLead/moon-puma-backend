@@ -39,7 +39,7 @@ import type { AuthUser } from '@/libs/shared-types';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { uploadPhotoForPostPipe } from './pipes/upload-photo-for-post.pipe';
 import { Paginated } from '@/libs/shared-types/src';
-import { PageNumber, UserId, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
+import { PageNumber, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 
 const postResponseSchema = {
@@ -75,21 +75,15 @@ export class PostsController {
 
   @ApiOperation({
     summary: 'Получение поста',
-    description: 'Получение поста по его id через query параметр'
+    description: 'Получение поста по его id'
   })
-  @ApiQuery({
-    name: 'id',
-    format: 'uuid',
-    description: 'Идентификатор поста',
-    required: true,
-    type: String
-  })
+  @ApiParam({ name: 'id', format: 'uuid', description: 'Идентификатор поста' })
   @ApiOkResponse({ description: 'В ответе сущность поста' })
   @ApiBadRequestResponse({ description: 'Некорректный id.' })
   @ApiNotFoundResponse({ description: 'Пост не найден.' })
   @HttpCode(HttpStatus.OK)
-  @Get('by-id')
-  async get(@Query('id', ParseUUIDPipe) id: string) {
+  @Get(':id')
+  async get(@Param('id', ParseUUIDPipe) id: string) {
     const post = await this.postsQueryRepo.getPostById(id);
 
     if (!post) {
@@ -99,17 +93,6 @@ export class PostsController {
     return post;
   }
 
-  @ApiOperation({
-    summary: 'Получение постов выбранного пользователя',
-    description: 'Выдает 8(по умолчанию) постов принадлежащих пользователю с ID из URL'
-  })
-  @ApiParam({ name: 'userId' })
-  @ApiQuery({ name: 'page' })
-  @ApiOkResponse({ description: 'Возвращает список постов с пагинацией' })
-  @Get('/:userId')
-  async getPostsOfUser(@Param() { userId }: UserId, @Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
-    return await this.postsQueryRepo.findMany(page, userId);
-  }
 
   @ApiCookieAuth('access_token')
   @ApiOperation({
