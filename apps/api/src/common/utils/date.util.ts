@@ -3,12 +3,16 @@ import {
   addHours,
   addMinutes,
   addSeconds,
+  addYears,
   hoursToMilliseconds,
   isAfter,
+  isBefore,
   minutesToMilliseconds
 } from 'date-fns';
 
 export class DateUtil {
+  oneYear = 365 * 60 * 60 * 24 * 1000; //TODO
+
   static isExpired(expiredAt: Date): boolean {
     return !isAfter(expiredAt, new Date());
   }
@@ -19,6 +23,10 @@ export class DateUtil {
 
   static isAfter(date: Date, dateToCompare: Date): boolean {
     return isAfter(date, dateToCompare);
+  }
+
+  static isOldEnough(birthDate: Date, years: number): boolean {
+    return isBefore(addYears(birthDate, years), new Date());
   }
 
   static fromNowInSeconds(seconds: number): Date {

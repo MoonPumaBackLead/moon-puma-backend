@@ -108,7 +108,7 @@ export class PostsController {
   @ApiOkResponse({ description: 'Возвращает список постов с пагинацией' })
   @Get('/:userId')
   async getPostsOfUser(@Param() { userId }: UserId, @Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
-    return await this.postsQueryRepo.findManyOfUser(userId, page);
+    return await this.postsQueryRepo.findMany(page, userId);
   }
 
   @ApiCookieAuth('access_token')

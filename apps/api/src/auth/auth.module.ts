@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -21,7 +21,7 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     PrismaModule,
     OAuthModule,
     PassportModule,
-    UsersModule,
+    forwardRef(() => UsersModule),
     ConfigModule,
     CustomMailerModule,
     JwtModule.register({}),
