@@ -35,7 +35,7 @@ export class ProfilesService {
   async addImage(userId: string, file: Express.Multer.File) {
     const { originalname } = file;
 
-    const path = await this.supabaseStorage.uploadImage('images/' + originalname + Date.now().toString(), file.buffer);
+    const path = await this.supabaseStorage.uploadImage(originalname, file.buffer);
     const imageUrl = this.supabaseStorage.getLink(path);
     const updatePhoto: Prisma.ProfileUpdateInput = { imageUrl };
 

@@ -11,8 +11,6 @@ import {
 } from 'date-fns';
 
 export class DateUtil {
-  oneYear = 365 * 60 * 60 * 24 * 1000; //TODO
-
   static isExpired(expiredAt: Date): boolean {
     return !isAfter(expiredAt, new Date());
   }
