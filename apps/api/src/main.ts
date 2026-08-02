@@ -6,7 +6,11 @@ import cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './filters';
 
-const getProdCorsSettings = (corsOrigin: string) => ({ origin: corsOrigin, credentials: true });
+const getProdCorsSettings = (corsOrigin: string) => ({
+  origin: corsOrigin,
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
+  credentials: true
+});
 const getDevCorsSettings = () => ({
   origin: true,
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
@@ -16,15 +20,17 @@ const getDevCorsSettings = () => ({
 const IS_DEV_MODE = process.env.NODE_ENV === 'development';
 
 async function bootstrap() {
+  console.log("ENVS", process.env);
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
   const port = process?.env?.PORT ?? config.getOrThrow<number>('API_PORT', 3001);
   const prefix = config.getOrThrow<string>('API_PREFIX', 'api/v1');
-  const corsOrigin = config.getOrThrow<string>('CORS_ORIGIN', 'http://localhost:3001');
+  // const corsOrigin = config.getOrThrow<string>('CORS_ORIGIN', 'http://localhost:3001');
 
   app.setGlobalPrefix(prefix ?? 'api/v1');
   app.use(cookieParser());
-  app.enableCors(IS_DEV_MODE ? getDevCorsSettings() : getProdCorsSettings(corsOrigin));
+  //TODO унести в env
+  app.enableCors(IS_DEV_MODE ? getDevCorsSettings() : getProdCorsSettings('https://front.moonpuma.site'));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

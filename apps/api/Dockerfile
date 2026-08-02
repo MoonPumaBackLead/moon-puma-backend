@@ -1,5 +1,5 @@
 # Check out https://hub.docker.com/_/node to select a new base image
-FROM node:24.18-alpine
+FROM node:24.15-alpine
 ARG port
 ARG service
 ENV SERVICE=$service
@@ -19,20 +19,19 @@ WORKDIR /home/node/dist/${SERVICE}
 
 
 
-#COPY --chown=node package*.json ./
-COPY --chown=node yarn.lock ./
+COPY --chown=node package*.json ./
 
-RUN yarn install --frozen-lockfile
+RUN npm install
 
 # Bundle app source code
 COPY --chown=node . .
 
-RUN yarn prisma:generate:client --schema=./libs/prisma/schema.prisma
-RUN yarn build:${SERVICE}
+RUN npm run prisma:generate:client --schema=./libs/prisma/schema.prisma
+RUN npm run build:${SERVICE}
 
 # Bind to all network interfaces so that it can be mapped to the host OS
 
 EXPOSE ${PORT}
 
-CMD yarn prisma:migrate:deploy && yarn 'start:api'
-#CMD npm run 'start:api'
+#CMD npm run prisma:migrate:deploy && npm run 'start:api'
+CMD npm run 'start:api'
