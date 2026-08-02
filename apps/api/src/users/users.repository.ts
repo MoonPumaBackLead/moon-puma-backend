@@ -36,6 +36,9 @@ export class UsersRepository {
         passwordHash: data.passwordHash,
         confirmationData: {
           create: { confirmationCode: data.confirmationCode, expiredAt: data.expiredAt, isVerified: false }
+        },
+        profile: {
+          create: {}
         }
       }
     });
@@ -97,6 +100,9 @@ export class UsersRepository {
         },
         confirmationData: {
           create: { isVerified: true }
+        },
+        profile: {
+          create: {}
         }
       }
     });
@@ -110,7 +116,7 @@ export class UsersRepository {
   }
 
   updateGoggleEmail(sub: string, email: string) {
-    return this.prisma.goggleOAuth.update({
+    return this.prisma.googleOAuth.update({
       where: { sub },
       data: { email }
     });

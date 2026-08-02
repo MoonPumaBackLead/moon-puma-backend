@@ -19,31 +19,31 @@ describe('AuthService', () => {
     findConfirmationData: jest.fn(),
     findConfirmationDataByRecoveryCode: jest.fn(),
     updateRecoveryCode: jest.fn(),
-    setToConfirmed: jest.fn(),
+    setToConfirmed: jest.fn()
   };
 
   const sessionsRepository = {
     createSession: jest.fn(),
     updateSession: jest.fn(),
     deleteByTokenPairId: jest.fn(),
-    deleteAllByUserId: jest.fn(),
+    deleteAllByUserId: jest.fn()
   };
 
   const mailerService = {
     sendEmailWithConfirmationLink: jest.fn(),
-    sendRecoveryPasswordLink: jest.fn(),
+    sendRecoveryPasswordLink: jest.fn()
   };
 
   const cookieService = {
     genAccessCoookie: jest.fn(),
-    genRefreshCoookie: jest.fn(),
+    genRefreshCoookie: jest.fn()
   };
 
   const tokensService = {
     genAccessToken: jest.fn(),
     genRefreshToken: jest.fn(),
     verifyAndDecodeAccessToken: jest.fn(),
-    verifyAndDecodeRefreshToken: jest.fn(),
+    verifyAndDecodeRefreshToken: jest.fn()
   };
 
   beforeEach(async () => {
@@ -54,8 +54,8 @@ describe('AuthService', () => {
         { provide: SessionsRepository, useValue: sessionsRepository },
         { provide: MailerService, useValue: mailerService },
         { provide: CookieFactory, useValue: cookieService },
-        { provide: JwtTokensService, useValue: tokensService },
-      ],
+        { provide: JwtTokensService, useValue: tokensService }
+      ]
     }).compile();
 
     authService = module.get<AuthService>(AuthService);
@@ -70,39 +70,39 @@ describe('AuthService', () => {
       await expect(
         authService.login({
           email: 'test@test.com',
-          password: '123456',
-          recaptchaValue: '',
-        }),
+          password: '123456'
+          //recaptchaValue: ''
+        })
       ).rejects.toThrow(UnauthorizedException);
     });
 
     it('should throw if password not set', async () => {
       usersRepository.findByEmailOrLogin.mockResolvedValue({
         id: '1',
-        passwordHash: null,
+        passwordHash: null
       });
 
       await expect(
         authService.login({
           email: 'test@test.com',
-          password: '123456',
-          recaptchaValue: '',
-        }),
+          password: '123456'
+          //recaptchaValue: '',
+        })
       ).rejects.toThrow('Password is still not set, use password recovery to do so');
     });
 
     it('should throw if password invalid', async () => {
       usersRepository.findByEmailOrLogin.mockResolvedValue({
         id: '1',
-        passwordHash: await bcrypt.hash('correct-password', 10),
+        passwordHash: await bcrypt.hash('correct-password', 10)
       });
 
       await expect(
         authService.login({
           email: 'test@test.com',
-          password: 'wrong-password',
-          recaptchaValue: '',
-        }),
+          password: 'wrong-password'
+          //recaptchaValue: '',
+        })
       ).rejects.toThrow(UnauthorizedException);
     });
 
@@ -111,7 +111,7 @@ describe('AuthService', () => {
 
       usersRepository.findByEmailOrLogin.mockResolvedValue({
         id: 'user-id',
-        passwordHash: hash,
+        passwordHash: hash
       });
 
       sessionsRepository.createSession.mockResolvedValue({});
@@ -124,8 +124,8 @@ describe('AuthService', () => {
 
       const result = await authService.login({
         email: 'test@test.com',
-        password: '123456',
-        recaptchaValue: '',
+        password: '123456'
+        //recaptchaValue: '',
       });
 
       expect(result).toHaveLength(2);
@@ -135,7 +135,7 @@ describe('AuthService', () => {
   describe('register', () => {
     it('should throw if user already exists', async () => {
       usersRepository.findByEmailOrLogin.mockResolvedValue({
-        id: '1',
+        id: '1'
       });
 
       await expect(
@@ -143,8 +143,8 @@ describe('AuthService', () => {
           username: 'user',
           email: 'test@test.com',
           password: '123456',
-          passwordConfirmation: '123456',
-        }),
+          passwordConfirmation: '123456'
+        })
       ).rejects.toThrow(ConflictException);
     });
 
@@ -153,14 +153,14 @@ describe('AuthService', () => {
 
       usersRepository.createUser.mockResolvedValue({
         id: '1',
-        email: 'test@test.com',
+        email: 'test@test.com'
       });
 
       await authService.register({
         username: 'user',
         email: 'test@test.com',
         password: '123456',
-        passwordConfirmation: '123456',
+        passwordConfirmation: '123456'
       });
 
       expect(usersRepository.createUser).toHaveBeenCalled();
@@ -177,7 +177,7 @@ describe('AuthService', () => {
 
     it('should throw if already verified', async () => {
       usersRepository.findConfirmationData.mockResolvedValue({
-        isVerified: true,
+        isVerified: true
       });
 
       await expect(authService.confirm('code')).rejects.toThrow(BadRequestException);
@@ -187,7 +187,7 @@ describe('AuthService', () => {
       usersRepository.findConfirmationData.mockResolvedValue({
         userId: '1',
         isVerified: false,
-        expiredAt: new Date(0),
+        expiredAt: new Date(0)
       });
 
       await expect(authService.confirm('code')).rejects.toThrow(BadRequestException);
@@ -197,7 +197,7 @@ describe('AuthService', () => {
       usersRepository.findConfirmationData.mockResolvedValue({
         userId: '1',
         isVerified: false,
-        expiredAt: new Date(Date.now() + 100000),
+        expiredAt: new Date(Date.now() + 100000)
       });
 
       await authService.confirm('code');
@@ -209,7 +209,7 @@ describe('AuthService', () => {
   describe('recoverPassword', () => {
     it('should create recovery code and send email', async () => {
       await authService.recoverPassword({
-        email: 'test@test.com',
+        email: 'test@test.com'
       });
 
       expect(usersRepository.updateRecoveryCode).toHaveBeenCalled();
@@ -225,36 +225,36 @@ describe('AuthService', () => {
         authService.changePassword({
           code: '123',
           password: '123456',
-          confirmPassword: '123456',
-        }),
+          confirmPassword: '123456'
+        })
       ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw if recovery code expired', async () => {
       usersRepository.findConfirmationDataByRecoveryCode.mockResolvedValue({
         userId: '1',
-        recoveryExpiredAt: new Date(0),
+        recoveryExpiredAt: new Date(0)
       });
 
       await expect(
         authService.changePassword({
           code: '123',
           password: '123456',
-          confirmPassword: '123456',
-        }),
+          confirmPassword: '123456'
+        })
       ).rejects.toThrow(BadRequestException);
     });
 
     it('should update password', async () => {
       usersRepository.findConfirmationDataByRecoveryCode.mockResolvedValue({
         userId: '1',
-        recoveryExpiredAt: new Date(Date.now() + 100000),
+        recoveryExpiredAt: new Date(Date.now() + 100000)
       });
 
       await authService.changePassword({
         code: '123',
         password: '123456',
-        confirmPassword: '123456',
+        confirmPassword: '123456'
       });
 
       expect(usersRepository.updatePassword).toHaveBeenCalled();
@@ -265,7 +265,7 @@ describe('AuthService', () => {
     it('should throw if user does not exist', async () => {
       tokensService.verifyAndDecodeAccessToken.mockResolvedValue({
         userId: '1',
-        tokenPairId: 'pair',
+        tokenPairId: 'pair'
       });
 
       usersRepository.findById.mockResolvedValue(null);
@@ -276,11 +276,11 @@ describe('AuthService', () => {
     it('should logout', async () => {
       tokensService.verifyAndDecodeAccessToken.mockResolvedValue({
         userId: '1',
-        tokenPairId: 'pair',
+        tokenPairId: 'pair'
       });
 
       usersRepository.findById.mockResolvedValue({
-        id: '1',
+        id: '1'
       });
 
       await authService.logout('token');
@@ -292,7 +292,7 @@ describe('AuthService', () => {
   describe('logoutAll', () => {
     it('should throw if user does not exist', async () => {
       tokensService.verifyAndDecodeAccessToken.mockResolvedValue({
-        userId: '1',
+        userId: '1'
       });
 
       usersRepository.findById.mockResolvedValue(null);
@@ -302,11 +302,11 @@ describe('AuthService', () => {
 
     it('should logout all sessions', async () => {
       tokensService.verifyAndDecodeAccessToken.mockResolvedValue({
-        userId: '1',
+        userId: '1'
       });
 
       usersRepository.findById.mockResolvedValue({
-        id: '1',
+        id: '1'
       });
 
       await authService.logoutAll('token');
@@ -320,7 +320,7 @@ describe('AuthService', () => {
       tokensService.verifyAndDecodeRefreshToken.mockResolvedValue({
         userId: '1',
         deviceId: 'd1',
-        tokenPairId: 'pair',
+        tokenPairId: 'pair'
       });
 
       usersRepository.findById.mockResolvedValue(null);
@@ -332,11 +332,11 @@ describe('AuthService', () => {
       tokensService.verifyAndDecodeRefreshToken.mockResolvedValue({
         userId: '1',
         deviceId: 'd1',
-        tokenPairId: 'pair',
+        tokenPairId: 'pair'
       });
 
       usersRepository.findById.mockResolvedValue({
-        id: '1',
+        id: '1'
       });
 
       sessionsRepository.updateSession.mockRejectedValue(new Error());
@@ -348,11 +348,11 @@ describe('AuthService', () => {
       tokensService.verifyAndDecodeRefreshToken.mockResolvedValue({
         userId: '1',
         deviceId: 'd1',
-        tokenPairId: 'pair',
+        tokenPairId: 'pair'
       });
 
       usersRepository.findById.mockResolvedValue({
-        id: '1',
+        id: '1'
       });
 
       sessionsRepository.updateSession.mockResolvedValue({});
@@ -361,11 +361,11 @@ describe('AuthService', () => {
       tokensService.genRefreshToken.mockResolvedValue('refresh');
 
       cookieService.genAccessCoookie.mockReturnValue({
-        name: 'a',
+        name: 'a'
       });
 
       cookieService.genRefreshCoookie.mockReturnValue({
-        name: 'r',
+        name: 'r'
       });
 
       const result = await authService.refreshCredentials('token');

@@ -22,16 +22,30 @@ model User {
   createdAt          DateTime          @default(now())
   updatedAt          DateTime          @updatedAt
   confirmationData   ConfirmationData?
-  googleAuthProvider GoggleOAuth?
+  googleAuthProvider GoogleOAuth?
   sessions           Session[]
   posts              Post[]
+  profile            Profile?
 }
 
-model GoggleOAuth {
-  sub    String  @id
+model Profile {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @unique @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName String?
+  lastName  String?
+  birthDate DateTime? //TODO дата без времени
+  country   String?
+  city      String?
+  aboutMe   String?
+  imageUrl  String?
+}
+
+model GoogleOAuth {
+  sub    String @id
   email  String
-  userId String? @unique @db.Uuid
-  user   User?   @relation(fields: [userId], references: [id])
+  userId String @unique @db.Uuid
+  user   User   @relation(fields: [userId], references: [id])
 }
 
 model ConfirmationData {
