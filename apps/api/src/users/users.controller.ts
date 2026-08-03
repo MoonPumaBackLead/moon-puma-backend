@@ -27,12 +27,13 @@ import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decor
 import type { AuthUser } from '@/libs/shared-types';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { uploadPhotoForPostPipe } from '@/apps/api/src/posts/pipes/upload-photo-for-post.pipe';
+
 import { PageNumber, UserId, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
 import { ProfilesRepository } from '@/apps/api/src/users/profiles/profiles.repository';
 import { ProfileViewDto } from '@/apps/api/src/users/profiles/dto/user-profile-view.dto';
 import { Paginated } from '@/libs/shared-types/src';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
+import { uploadPhotoForAvatarPipe } from '@/apps/api/src/posts/pipes/upload-photo-for-post.pipe';
 
 const profileResponseSchema = {
   type: 'object',
@@ -110,7 +111,7 @@ export class UsersController {
   @Post('avatar')
   uploadAvatar(
     @CurrentUser() user: AuthUser,
-    @UploadedFile(uploadPhotoForPostPipe)
+    @UploadedFile(uploadPhotoForAvatarPipe)
     file: Express.Multer.File
   ) {
     return this.profileService.addImage(user.id, file);

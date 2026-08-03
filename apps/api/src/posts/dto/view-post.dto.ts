@@ -4,7 +4,7 @@ export class ViewPostDto {
   id: string;
   userId: string; // ???
   description: string;
-  imageUrl: string | null;
+  imageUrls: string[];
   //createdAt: Date; ???
   //updatedAt: Date; ???
 }
