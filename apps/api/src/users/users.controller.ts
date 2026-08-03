@@ -6,18 +6,20 @@ import {
   NotFoundException,
   Param,
   Post,
+  Query,
   UploadedFile,
-  UseInterceptors
+  UseInterceptors,
 } from '@nestjs/common';
 import {
-  ApiBadRequestResponse,
+  ApiBadRequestResponse, ApiBody, ApiConsumes,
   ApiCookieAuth,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
-  ApiUnauthorizedResponse
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ProfilesService } from '@/apps/api/src/users/profiles/profiles.service';
 import { UpdateProfileDto } from '@/apps/api/src/users/profiles/dto/update-profile.dto';
@@ -26,9 +28,11 @@ import type { AuthUser } from '@/libs/shared-types';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { uploadPhotoForPostPipe } from '@/apps/api/src/posts/pipes/upload-photo-for-post.pipe';
-import { UserId } from '@/apps/api/src/posts/dto/view-post.dto';
+import { PageNumber, UserId, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
 import { ProfilesRepository } from '@/apps/api/src/users/profiles/profiles.repository';
 import { ProfileViewDto } from '@/apps/api/src/users/profiles/dto/user-profile-view.dto';
+import { Paginated } from '@/libs/shared-types/src';
+import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 
 const profileResponseSchema = {
   type: 'object',
@@ -51,7 +55,8 @@ const profileResponseSchema = {
 export class UsersController {
   constructor(
     private readonly profileService: ProfilesService,
-    private readonly profileRepository: ProfilesRepository
+    private readonly profileRepository: ProfilesRepository,
+    private readonly postsQueryRepo: PostsQueryRepo
   ) {}
 
   @ApiCookieAuth('access_token')
@@ -116,4 +121,18 @@ export class UsersController {
   removeAvatar(@CurrentUser() user: AuthUser) {
     return this.profileService.deleteImage(user.id);
   }
+
+
+  @ApiOperation({
+    summary: 'Получение постов выбранного пользователя',
+    description: 'Выдает 8(по умолчанию) постов принадлежащих пользователю с ID из URL'
+  })
+  @ApiParam({ name: 'userId' })
+  @ApiQuery({ name: 'page' })
+  @ApiOkResponse({ description: 'Возвращает список постов с пагинацией' })
+  @Get('/:userId/posts')
+  async getPostsOfUser(@Param() { userId }: UserId, @Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
+    return await this.postsQueryRepo.findMany(page, userId);
+  }
+
 }

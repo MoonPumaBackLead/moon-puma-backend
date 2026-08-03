@@ -5,11 +5,13 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
   Post,
   Query,
+  UnauthorizedException,
   UploadedFile,
   UseInterceptors
 } from '@nestjs/common';
@@ -37,7 +39,7 @@ import type { AuthUser } from '@/libs/shared-types';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { uploadPhotoForPostPipe } from './pipes/upload-photo-for-post.pipe';
 import { Paginated } from '@/libs/shared-types/src';
-import { PageNumber, UserId, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
+import { PageNumber, ViewPostDto } from '@/apps/api/src/posts/dto/view-post.dto';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 
 const postResponseSchema = {
@@ -72,16 +74,25 @@ export class PostsController {
   }
 
   @ApiOperation({
-    summary: 'Получение постов выбранного пользователя',
-    description: 'Выдает 8(по умолчанию) постов принадлежащих пользователю с ID из URL'
+    summary: 'Получение поста',
+    description: 'Получение поста по его id'
   })
-  @ApiParam({ name: 'userId' })
-  @ApiQuery({ name: 'page' })
-  @ApiOkResponse({ description: 'Возвращает список постов с пагинацией' })
-  @Get('/:userId')
-  async getPostsOfUser(@Param() { userId }: UserId, @Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
-    return await this.postsQueryRepo.findMany(page, userId);
+  @ApiParam({ name: 'id', format: 'uuid', description: 'Идентификатор поста' })
+  @ApiOkResponse({ description: 'В ответе сущность поста' })
+  @ApiBadRequestResponse({ description: 'Некорректный id.' })
+  @ApiNotFoundResponse({ description: 'Пост не найден.' })
+  @HttpCode(HttpStatus.OK)
+  @Get(':id')
+  async get(@Param('id', ParseUUIDPipe) id: string) {
+    const post = await this.postsQueryRepo.getPostById(id);
+
+    if (!post) {
+      throw new NotFoundException('Post not found');
+    }
+
+    return post;
   }
+
 
   @ApiCookieAuth('access_token')
   @ApiOperation({
