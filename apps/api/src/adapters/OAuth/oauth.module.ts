@@ -6,6 +6,6 @@ import { GoogleOAuthAdapter } from '@/apps/api/src/adapters/OAuth/goggle/google.
 
   providers: [GoogleOAuthAdapter],
 
-  exports: [GoogleOAuthAdapter],
+  exports: [GoogleOAuthAdapter]
 })
 export class OAuthModule {}

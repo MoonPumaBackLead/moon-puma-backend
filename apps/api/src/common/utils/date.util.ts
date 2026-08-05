@@ -3,9 +3,11 @@ import {
   addHours,
   addMinutes,
   addSeconds,
+  addYears,
   hoursToMilliseconds,
   isAfter,
-  minutesToMilliseconds,
+  isBefore,
+  minutesToMilliseconds
 } from 'date-fns';
 
 export class DateUtil {
@@ -19,6 +21,10 @@ export class DateUtil {
 
   static isAfter(date: Date, dateToCompare: Date): boolean {
     return isAfter(date, dateToCompare);
+  }
+
+  static isOldEnough(birthDate: Date, years: number): boolean {
+    return isBefore(addYears(birthDate, years), new Date());
   }
 
   static fromNowInSeconds(seconds: number): Date {

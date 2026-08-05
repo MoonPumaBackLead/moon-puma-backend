@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -21,7 +21,7 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
     PrismaModule,
     OAuthModule,
     PassportModule,
-    UsersModule,
+    forwardRef(() => UsersModule),
     ConfigModule,
     CustomMailerModule,
     JwtModule.register({}),
@@ -29,12 +29,20 @@ import { HttpModule } from '@/apps/api/src/http/http.module';
       serviceName: 'GoogleRecaptchaHttpService',
       config: {
         baseURL: 'https://www.google.com/recaptcha/api',
-        enableLogging: true,
-      },
-    }),
+        enableLogging: true
+      }
+    })
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtTokensService, CookieFactory, AccessTokenGuard, SessionsRepository, OAuthGoogleService, RecaptchaGuard],
-  exports: [AccessTokenGuard],
+  providers: [
+    AuthService,
+    JwtTokensService,
+    CookieFactory,
+    AccessTokenGuard,
+    SessionsRepository,
+    OAuthGoogleService,
+    RecaptchaGuard
+  ],
+  exports: [AccessTokenGuard, SessionsRepository, JwtTokensService]
 })
 export class AuthModule {}

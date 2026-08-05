@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Создание поста — тест</title>
+
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 480px;
+        margin: 40px auto;
+        padding: 0 16px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      label {
+        font-size: 14px;
+        color: #444;
+        margin-bottom: -6px;
+      }
+      input,
+      textarea {
+        padding: 10px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-family: inherit;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 70px;
+      }
+      button {
+        padding: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        border: 0;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #fff;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      pre {
+        background: #f5f5f5;
+        padding: 12px;
+        border-radius: 6px;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      hr {
+        border: 0;
+        border-top: 1px solid #e5e5e5;
+        margin: 32px 0;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+        color: #444;
+      }
+      .status button {
+        width: auto;
+        padding: 6px 12px;
+        font-size: 14px;
+        background: #6b7280;
+      }
+      .hint {
+        font-size: 13px;
+        color: #6b7280;
+        margin-top: -6px;
+      }
+      .hint.error {
+        color: #dc2626;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Авторизация</h1>
+
+    <div class="status">
+      <span id="auth-status">Проверка сессии...</span>
+      <button id="logout-btn" type="button" hidden>Выйти</button>
+    </div>
+
+    <form id="login-form">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" value="user@example.com" required />
+
+      <label for="password">Пароль</label>
+      <input id="password" name="password" type="password" placeholder="Пароль" required />
+
+      <button type="submit">Войти</button>
+    </form>
+
+    <pre id="auth-result"></pre>
+
+    <hr />
+
+    <h1>Создание поста</h1>
+
+    <form id="upload-form">
+      <label for="url">Endpoint (URL)</label>
+      <input id="url" name="url" type="url" value="http://localhost:3001/api/v1/posts" required />
+
+      <label for="files">Картинки (JPEG/PNG, до 10 шт.)</label>
+      <input id="files" name="files" type="file" accept="image/jpeg,image/png" multiple required />
+      <span class="hint" id="files-hint">Файлы не выбраны</span>
+
+      <label for="description">Описание</label>
+      <textarea id="description" name="description" placeholder="Описание поста"></textarea>
+
+      <button type="submit">Загрузить</button>
+    </form>
+
+    <pre id="result"></pre>
+
+    <script>
+      const API_BASE = 'http://localhost:3001/api/v1';
+
+      // --- Авторизация ---------------------------------------------------
+      const loginForm = document.getElementById('login-form');
+      const authResult = document.getElementById('auth-result');
+      const authStatus = document.getElementById('auth-status');
+      const logoutBtn = document.getElementById('logout-btn');
+      const loginButton = loginForm.querySelector('button');
+
+      // access_token и refresh_token приходят в HttpOnly-cookie, поэтому из
+      // JS их не видно — состояние сессии проверяем через GET /auth/me.
+      async function refreshSession() {
+        try {
+          const res = await fetch(`${API_BASE}/auth/me`, {
+            method: 'GET',
+            credentials: 'include'
+          });
+
+          if (res.ok) {
+            const user = await res.json();
+            authStatus.textContent = 'Вы вошли: ' + (user.email || user.id || JSON.stringify(user));
+            logoutBtn.hidden = false;
+            loginForm.hidden = true;
+          } else {
+            authStatus.textContent = 'Вы не авторизованы';
+            logoutBtn.hidden = true;
+            loginForm.hidden = false;
+          }
+        } catch (err) {
+          authStatus.textContent = 'Не удалось проверить сессию: ' + err.message;
+          logoutBtn.hidden = true;
+          loginForm.hidden = false;
+        }
+      }
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        loginButton.disabled = true;
+        authResult.textContent = 'Вход...';
+
+        try {
+          const res = await fetch(`${API_BASE}/auth/login`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              email: loginForm.email.value.trim(),
+              password: loginForm.password.value
+            })
+          });
+
+          const text = await res.text();
+          authResult.textContent = `Статус: ${res.status} ${res.statusText}` + (text ? `\n\n${text}` : '');
+
+          if (res.ok) {
+            loginForm.password.value = '';
+            await refreshSession();
+          }
+        } catch (err) {
+          authResult.textContent = 'Ошибка запроса: ' + err.message;
+        } finally {
+          loginButton.disabled = false;
+        }
+      });
+
+      logoutBtn.addEventListener('click', async () => {
+        logoutBtn.disabled = true;
+        try {
+          const res = await fetch(`${API_BASE}/auth/logout`, {
+            method: 'POST',
+            credentials: 'include'
+          });
+          authResult.textContent = `Выход — статус: ${res.status} ${res.statusText}`;
+        } catch (err) {
+          authResult.textContent = 'Ошибка запроса: ' + err.message;
+        } finally {
+          logoutBtn.disabled = false;
+          await refreshSession();
+        }
+      });
+
+      refreshSession();
+
+      // --- Создание поста ------------------------------------------------
+      const MAX_IMAGES = 10;
+
+      const form = document.getElementById('upload-form');
+      const result = document.getElementById('result');
+      const button = form.querySelector('button');
+      const filesInput = document.getElementById('files');
+      const filesHint = document.getElementById('files-hint');
+
+      filesInput.addEventListener('change', () => {
+        const files = [...filesInput.files];
+        const tooMany = files.length > MAX_IMAGES;
+
+        filesHint.classList.toggle('error', tooMany);
+        filesHint.textContent = !files.length
+          ? 'Файлы не выбраны'
+          : `Выбрано ${files.length} из ${MAX_IMAGES}: ${files.map((f) => f.name).join(', ')}` +
+            (tooMany ? ` — лишние ${files.length - MAX_IMAGES} сервер отклонит` : '');
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const url = form.url.value.trim();
+        const files = [...filesInput.files];
+
+        if (!files.length) {
+          result.textContent = 'Выберите хотя бы одну картинку.';
+          return;
+        }
+
+        if (files.length > MAX_IMAGES) {
+          result.textContent = `Максимум ${MAX_IMAGES} картинок, выбрано ${files.length}.`;
+          return;
+        }
+
+        // Все картинки уходят в одном повторяющемся поле `files` —
+        // на бэке его читает FilesInterceptor('files', 10).
+        const formData = new FormData();
+        files.forEach((file) => formData.append('files', file));
+        formData.append('description', form.description.value);
+
+        button.disabled = true;
+        result.textContent = 'Отправка...';
+
+        try {
+          // Content-Type не задаём вручную — браузер сам выставит
+          // multipart/form-data с корректным boundary.
+          const res = await fetch(url, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+          });
+
+          const text = await res.text();
+          let body;
+          try {
+            body = JSON.parse(text);
+          } catch {
+            body = text;
+          }
+
+          result.textContent =
+            `Статус: ${res.status} ${res.statusText}\n\n` +
+            (typeof body === 'string' ? body : JSON.stringify(body, null, 2));
+        } catch (err) {
+          result.textContent = 'Ошибка запроса: ' + err.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

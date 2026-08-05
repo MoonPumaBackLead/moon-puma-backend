@@ -14,13 +14,13 @@ export class UsersRepository {
 
   findByEmailOrLogin(email: string, login: string) {
     return this.prisma.user.findFirst({
-      where: { OR: [{ email }, { login }] },
+      where: { OR: [{ email }, { login }] }
     });
   }
 
   findConfirmationData(confirmationCode: string) {
     return this.prisma.confirmationData.findFirst({
-      where: { confirmationCode },
+      where: { confirmationCode }
     });
   }
 
@@ -35,23 +35,26 @@ export class UsersRepository {
         login: data.login,
         passwordHash: data.passwordHash,
         confirmationData: {
-          create: { confirmationCode: data.confirmationCode, expiredAt: data.expiredAt, isVerified: false },
+          create: { confirmationCode: data.confirmationCode, expiredAt: data.expiredAt, isVerified: false }
         },
-      },
+        profile: {
+          create: {}
+        }
+      }
     });
   }
 
   async setToConfirmed(id: string) {
     return this.prisma.confirmationData.update({
       where: { userId: id },
-      data: { isVerified: true },
+      data: { isVerified: true }
     });
   }
 
   findConfirmationDataByRecoveryCode(recoveryCode: string) {
     return this.prisma.confirmationData.findFirst({
       where: { recoveryCode },
-      select: { userId: true, recoveryExpiredAt: true },
+      select: { userId: true, recoveryExpiredAt: true }
     });
   }
 
@@ -63,10 +66,10 @@ export class UsersRepository {
         confirmationData: {
           update: {
             recoveryCode: null,
-            recoveryExpiredAt: new Date(0),
-          },
-        },
-      },
+            recoveryExpiredAt: new Date(0)
+          }
+        }
+      }
     });
   }
 
@@ -77,10 +80,10 @@ export class UsersRepository {
         confirmationData: {
           update: {
             recoveryCode: code,
-            recoveryExpiredAt: expiredData,
-          },
-        },
-      },
+            recoveryExpiredAt: expiredData
+          }
+        }
+      }
     });
   }
 
@@ -93,33 +96,36 @@ export class UsersRepository {
         email: data.email,
         login: data.login,
         googleAuthProvider: {
-          create: { sub: data.sub, email: data.email },
+          create: { sub: data.sub, email: data.email }
         },
         confirmationData: {
-          create: { isVerified: true },
+          create: { isVerified: true }
         },
-      },
+        profile: {
+          create: {}
+        }
+      }
     });
   }
 
   findByGoogleId(sub: string) {
     return this.prisma.user.findFirst({
       where: { googleAuthProvider: { sub } },
-      include: { googleAuthProvider: true },
+      include: { googleAuthProvider: true }
     });
   }
 
   updateGoggleEmail(sub: string, email: string) {
-    return this.prisma.goggleOAuth.update({
+    return this.prisma.googleOAuth.update({
       where: { sub },
-      data: { email },
+      data: { email }
     });
   }
 
   findByEmailWithGoogle(email: string) {
     return this.prisma.user.findFirst({
       include: { googleAuthProvider: true },
-      where: { email },
+      where: { email } //TODO: only confirmed?
     });
   }
 

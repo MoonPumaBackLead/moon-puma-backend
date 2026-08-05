@@ -8,7 +8,7 @@ describe('FilesController (e2e)', () => {
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [FilesModule],
+      imports: [FilesModule]
     }).compile();
 
     app = moduleFixture.createNestApplication();

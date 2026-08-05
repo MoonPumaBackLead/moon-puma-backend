@@ -15,19 +15,19 @@ import { MailerService } from './mailer.service';
 
           auth: {
             user: config.getOrThrow<string>('MAILER_ADDR'),
-            pass: config.getOrThrow<string>('MAILER_PASS'),
-          },
+            pass: config.getOrThrow<string>('MAILER_PASS')
+          }
         },
 
         defaults: {
-          from: `"Sendling" <${config.getOrThrow<string>('MAILER_ADDR')}>`,
-        },
-      }),
-    }),
+          from: `"Sendling" <${config.getOrThrow<string>('MAILER_ADDR')}>`
+        }
+      })
+    })
   ],
 
   providers: [MailerService],
 
-  exports: [MailerService],
+  exports: [MailerService]
 })
 export class CustomMailerModule {}

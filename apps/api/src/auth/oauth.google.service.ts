@@ -10,7 +10,7 @@ export class OAuthGoogleService {
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly googleService: GoogleOAuthAdapter,
-    private readonly authService: AuthService,
+    private readonly authService: AuthService
   ) {}
 
   async authorize(consentCode: string): Promise<CookieData[]> {
@@ -25,7 +25,7 @@ export class OAuthGoogleService {
       const newUser: CreateGoogleUserDto = {
         sub: info.sub,
         email: info.email,
-        login: info.given_name ?? info.name ?? info.family_name ?? info.email.split('@')[0],
+        login: info.given_name ?? info.name ?? info.family_name ?? info.email.split('@')[0]
       };
       user = await this.usersRepository.createGoogleProvider(user?.id, newUser);
     } else {

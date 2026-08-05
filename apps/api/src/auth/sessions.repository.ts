@@ -25,7 +25,7 @@ export class SessionsRepository {
   updateSession(oldtokenPairId: string, sessionData: Prisma.SessionUpdateInput) {
     return this.prisma.session.update({
       where: { tokenPairId: oldtokenPairId },
-      data: sessionData,
+      data: sessionData
     });
   }
 }

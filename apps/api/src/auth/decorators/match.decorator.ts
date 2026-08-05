@@ -12,8 +12,8 @@ export function MatchesField(field: string, options?: ValidationOptions) {
         validate(value: unknown, args: ValidationArguments) {
           const obj = args.object as Record<string, unknown>;
           return value === obj[args.constraints[0]];
-        },
-      },
+        }
+      }
     });
   };
 }
