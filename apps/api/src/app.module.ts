@@ -6,6 +6,7 @@ import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PostsModule } from '@/apps/api/src/posts/posts.module';
+import { AppRMQModule } from '@/libs/rmq/rabbitmq.module';
 
 @Module({
   imports: [
@@ -19,7 +20,8 @@ import { PostsModule } from '@/apps/api/src/posts/posts.module';
     }),
     UsersModule,
     AuthModule,
-    PostsModule
+    PostsModule,
+    AppRMQModule
   ],
   controllers: [AppController],
   providers: [AppService]

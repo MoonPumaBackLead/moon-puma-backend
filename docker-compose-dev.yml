@@ -1,0 +1,43 @@
+services:
+  rabbit-moon-puma:
+    image: rabbitmq:4-management
+    container_name: rabbit-moon-puma-c
+    hostname: rabbit-moon-puma
+    ports:
+      - "5673:5672"    # AMQP
+      - "15673:15672"  # Management UI: http://localhost:15673 (guest / guest)
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: [ "CMD-SHELL", "rabbitmq-diagnostics -q check_running && rabbitmq-diagnostics -q check_local_alarms" ]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 20s
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+  postgres-moon-puma:
+    image: postgres:16-alpine
+    container_name: postgres-moon-puma-c
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: moon_pooma_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin-moon-puma:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com  # Логин для входа в pgAdmin
+      PGADMIN_DEFAULT_PASSWORD: admin           # Пароль для входа в pgAdmin
+    ports:
+      - "5050:80"
+
+volumes:
+  postgres_data:
+  rabbit-data:
