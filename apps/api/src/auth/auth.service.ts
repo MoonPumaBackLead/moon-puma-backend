@@ -16,7 +16,7 @@ import { randomUUID as uuid } from 'crypto';
 import { ConfirmationData } from '@/libs/prisma';
 import { DateUtil } from '@/apps/api/src/common/utils/date.util';
 import { CookieData, CookieFactory } from '@/apps/api/src/auth/cookie.factory';
-import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
+import { JwtTokensService } from '@/apps/api/src/auth/jwt/jwt-tokens.service';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 
 type AuthResponse = any;

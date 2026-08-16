@@ -7,10 +7,11 @@ import { PostsController } from '@/apps/api/src/posts/posts.controller';
 import { AuthModule } from '@/apps/api/src/auth/auth.module';
 import { StorageModule } from '@/apps/api/src/adapters/file-storage/storage.module';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
+import { JwtAppModule } from '@/apps/api/src/auth/jwt/jwt-app.module';
 
 @Module({
   providers: [PostsService, PostsRepository, PostsQueryRepo],
-  imports: [PrismaModule, ConfigModule, AuthModule, StorageModule],
+  imports: [PrismaModule, ConfigModule, AuthModule, StorageModule, JwtAppModule],
   controllers: [PostsController],
   exports: [PostsRepository]
 })

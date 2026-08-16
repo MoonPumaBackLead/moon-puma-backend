@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Request } from 'express';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
-import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
+import { JwtTokensService } from '@/apps/api/src/auth/jwt/jwt-tokens.service';
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {

@@ -6,7 +6,7 @@ import { UsersRepository } from '@/apps/api/src/users/users.repository';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 import { MailerService } from '../adapters/mailer/mailer.service';
 import { CookieFactory } from '@/apps/api/src/auth/cookie.factory';
-import { JwtTokensService } from '@/apps/api/src/auth/jwt-tokens.service';
+import { JwtTokensService } from '@/apps/api/src/auth/jwt/jwt-tokens.service';
 
 describe('AuthService', () => {
   let authService: AuthService;
