@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { HttpService } from '@/apps/api/src/http/http.service';
+import { HttpService } from '@/libs/http/http.service';
 
 @Injectable()
 export class RecaptchaGuard implements CanActivate {
