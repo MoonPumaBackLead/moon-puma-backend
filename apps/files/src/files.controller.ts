@@ -7,6 +7,6 @@ export class FilesController {
 
   @Get()
   getHello(): string {
-    return this.filesService.getHello();
+    return "Hello";
   }
 }
