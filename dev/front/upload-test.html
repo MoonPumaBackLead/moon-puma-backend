@@ -137,7 +137,7 @@
       // JS их не видно — состояние сессии проверяем через GET /auth/me.
       async function refreshSession() {
         try {
-          const res = await fetch(`${API_BASE}/auth/me`, {
+          const res = await fetch(`${API_BASE}/user/me`, {
             method: 'GET',
             credentials: 'include'
           });
