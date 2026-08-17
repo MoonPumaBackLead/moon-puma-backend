@@ -1,6 +1,5 @@
 import { RabbitMQModule } from '@golevelup/nestjs-rabbitmq';
 import { Module } from '@nestjs/common';
-import { MessagingController } from '@/apps/api/src/rabbitmq/messaging/messaging.controller';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
@@ -20,6 +19,6 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       })
     })
   ],
-  controllers: [MessagingController]
+  exports: [RabbitMQModule]
 })
-export class AppRMQModule {}
+export class CommonRMQModule {}

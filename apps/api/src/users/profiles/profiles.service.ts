@@ -1,5 +1,4 @@
 import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
-import { type FileStorage, IMAGE_STORAGE } from '@/apps/api/src/adapters/file-storage/storage.interface';
 import { Prisma } from '@/libs/prisma';
 import { ProfilesRepository } from '@/apps/api/src/users/profiles/profiles.repository';
 import { UpdateProfileDto } from '@/apps/api/src/users/profiles/dto/update-profile.dto';
@@ -11,8 +10,6 @@ export class ProfilesService {
   private readonly minimumAge: number = 13;
 
   constructor(
-    @Inject(IMAGE_STORAGE)
-    private readonly supabaseStorage: FileStorage,
     private readonly profilesRepository: ProfilesRepository
   ) {}
 
@@ -31,11 +28,11 @@ export class ProfilesService {
   async addImage(userId: string, file: Express.Multer.File) {
     const { originalname } = file;
 
-    const path = await this.supabaseStorage.uploadImage(originalname, file.buffer);
-    const imageUrl = this.supabaseStorage.getLink(path);
-    const updatePhoto: Prisma.ProfileUpdateInput = { imageUrl };
+    // const path = await this.supabaseStorage.uploadImage(originalname, file.buffer);
+    // const imageUrl = this.supabaseStorage.getLink(path);
+    // const updatePhoto: Prisma.ProfileUpdateInput = { imageUrl };
 
-    return this.profilesRepository.update(userId, updatePhoto);
+    // return this.profilesRepository.update(userId, updatePhoto);
   }
 
   async deleteImage(userId: string): Promise<void> {
@@ -51,11 +48,11 @@ export class ProfilesService {
       try {
         const index = profile.imageUrl.indexOf('/images/');
         const path = profile.imageUrl.slice(index + 1);
-        const deleted = await this.supabaseStorage.delete(path);
+        // const deleted = await this.supabaseStorage.delete(path);
 
-        if (!deleted) {
-          this.logger.error(`Failed to delete image from storage for user profile ${userId}: ${profile.imageUrl}`);
-        }
+        // if (!deleted) {
+        //   this.logger.error(`Failed to delete image from storage for user profile ${userId}: ${profile.imageUrl}`);
+        // }
       } catch (error) {
         this.logger.error(`Error while deleting image from storage for user profile ${userId}`, error);
       }

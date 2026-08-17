@@ -5,6 +5,7 @@ import { ValidationPipe } from '@nestjs/common';
 import cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './filters';
+import { IS_DEV_MODE } from '@/libs/shared/env';
 
 const getProdCorsSettings = (corsOrigin: string) => ({
   origin: corsOrigin,
@@ -16,8 +17,6 @@ const getDevCorsSettings = () => ({
   methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
   credentials: true
 });
-
-const IS_DEV_MODE = process.env.NODE_ENV === 'development';
 
 async function bootstrap() {
   console.log("ENVS", process.env);

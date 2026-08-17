@@ -25,11 +25,12 @@ export class MessagingController {
   @Post('rpc')
   public async rpc(@Body() body: PublishMessageDto) {
     const routingKey = body.routingKey ?? 'rpc-route';
-    return this.amqpConnection.request({
-      exchange: 'app-exchange',
-      routingKey,
-      payload: body.payload
-    });
+    // return this.amqpConnection.request({
+    //   exchange: 'app-exchange',
+    //   routingKey,
+    //   payload: body.payload
+    // });
+
   }
 
   @Post('test')
