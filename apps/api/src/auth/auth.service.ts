@@ -117,8 +117,6 @@ export class AuthService {
     ) {
       throw new ConflictException('Email or login already in use');
     }
-    if (existing) {
-    }
     const passwordHash = await this.hashPassword(password);
     const confirmationCode = uuid();
     const newUser = await this.usersRepository.createUser({
