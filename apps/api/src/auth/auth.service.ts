@@ -64,6 +64,9 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
+    if (!user.confirmationData!.isVerified) {
+      throw new UnauthorizedException('User is not yet verified');
+    }
     if (!user.passwordHash) {
       throw new UnauthorizedException('Password is still not set, use password recovery to do so');
     }
@@ -108,8 +111,13 @@ export class AuthService {
 
   async register({ username, password, email }: RegisterDto): Promise<AuthResponse> {
     const existing = await this.usersRepository.findByEmailOrLogin(email, username);
-    if (existing) {
+    if (
+      (existing && existing.confirmationData!.isVerified) ||
+      (existing && !existing.confirmationData!.isVerified && DateUtil.isExpired(existing.confirmationData!.expiredAt))
+    ) {
       throw new ConflictException('Email or login already in use');
+    }
+    if (existing) {
     }
     const passwordHash = await this.hashPassword(password);
     const confirmationCode = uuid();
@@ -118,7 +126,7 @@ export class AuthService {
       email,
       passwordHash,
       confirmationCode,
-      expiredAt: DateUtil.fromNowInDays(1)
+      expiredAt: DateUtil.fromNowInHours(1)
     });
     await this.mailerService.sendEmailWithConfirmationLink(newUser.email, confirmationCode);
   }

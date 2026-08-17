@@ -14,6 +14,7 @@ export class UsersRepository {
 
   findByEmailOrLogin(email: string, login: string) {
     return this.prisma.user.findFirst({
+      include: { confirmationData: true },
       where: { OR: [{ email }, { login }] }
     });
   }
@@ -29,8 +30,17 @@ export class UsersRepository {
   }
 
   async createUser(data: CreateUserDto): Promise<User> {
-    return this.prisma.user.create({
-      data: {
+    return this.prisma.user.upsert({
+      where: { email: data.email },
+      update: {
+        login: data.login,
+        passwordHash: data.passwordHash,
+        confirmationData: {
+          create: { confirmationCode: data.confirmationCode, expiredAt: data.expiredAt, isVerified: false }
+        },
+        createdAt: new Date()
+      },
+      create: {
         email: data.email,
         login: data.login,
         passwordHash: data.passwordHash,
@@ -58,7 +68,7 @@ export class UsersRepository {
     });
   }
 
-  async updatePassword(userId: string, passwordHash: string): Promise<void> {
+  async updatePassword(userId: string, passwordHash: string | null): Promise<void> {
     await this.prisma.user.update({
       where: { id: userId },
       data: {
@@ -89,9 +99,12 @@ export class UsersRepository {
 
   createGoogleProvider(id: string | undefined, data: CreateGoogleUserDto) {
     return this.prisma.user.upsert({
-      include: { googleAuthProvider: true },
+      include: { googleAuthProvider: true, confirmationData: true },
       where: { id },
-      update: { googleAuthProvider: { create: { sub: data.sub, email: data.email } } },
+      update: {
+        googleAuthProvider: { create: { sub: data.sub, email: data.email } },
+        confirmationData: { update: { isVerified: true } }
+      },
       create: {
         email: data.email,
         login: data.login,
@@ -111,7 +124,7 @@ export class UsersRepository {
   findByGoogleId(sub: string) {
     return this.prisma.user.findFirst({
       where: { googleAuthProvider: { sub } },
-      include: { googleAuthProvider: true }
+      include: { googleAuthProvider: true, confirmationData: true }
     });
   }
 
@@ -124,8 +137,8 @@ export class UsersRepository {
 
   findByEmailWithGoogle(email: string) {
     return this.prisma.user.findFirst({
-      include: { googleAuthProvider: true },
-      where: { email } //TODO: only confirmed?
+      include: { googleAuthProvider: true, confirmationData: true },
+      where: { email }
     });
   }
 

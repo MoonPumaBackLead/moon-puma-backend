@@ -27,7 +27,13 @@ export class OAuthGoogleService {
         email: info.email,
         login: info.given_name ?? info.name ?? info.family_name ?? info.email.split('@')[0]
       };
+      const keepPass: boolean = user?.confirmationData?.isVerified ?? true; //TODO better naming
       user = await this.usersRepository.createGoogleProvider(user?.id, newUser);
+      if (!keepPass) {
+        await this.usersRepository.updatePassword(user.id, null);
+        await this.authService.recoverPassword({ email: user.email });
+      }
+      // TODO убивать неподтвержденные аки через 1 час
     } else {
       if (user.googleAuthProvider!.email !== info.email) {
         await this.usersRepository.updateGoggleEmail(user.googleAuthProvider!.sub, info.email);
