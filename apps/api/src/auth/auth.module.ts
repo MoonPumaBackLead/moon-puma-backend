@@ -11,7 +11,7 @@ import { AccessTokenGuard } from '@/apps/api/src/auth/guards/access-token.guard'
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 import { PrismaModule } from '@/apps/api/src/prisma/prisma.module';
 import { RecaptchaGuard } from '@/apps/api/src/auth/guards/recaptcha.guard';
-import { HttpModule } from '@/apps/api/src/http/http.module';
+import { HttpModule } from '@/libs/http/http.module';
 import { UsersRepository } from '@/apps/api/src/users/users.repository';
 import { JwtAppModule } from '@/apps/api/src/auth/jwt/jwt-app.module';
 
