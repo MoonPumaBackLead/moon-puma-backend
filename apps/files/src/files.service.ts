@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import * as storageInterface from '../src/adapters/file-storage/storage.interface';
+import { FilesRmqService } from '@/apps/files/src/rabbitmq/messaging/files-rmq.service';
 
 @Injectable()
 export class FilesService {
@@ -13,7 +14,7 @@ export class FilesService {
   async addImage(file: Express.Multer.File): Promise<string> {
     const { originalname } = file;
 
-    const path = await this.supabaseStorage.uploadImage(originalname, file.buffer);
+    const path = await this.supabaseStorage.uploadImage(originalname, file.buffer, file);
     return this.supabaseStorage.getLink(path);
   }
 
@@ -22,10 +23,12 @@ export class FilesService {
    * Если хотя бы одна не загрузилась — удаляет уже залитые и пробрасывает ошибку,
    * чтобы не копить мусор в бакете.
    */
-  private async uploadImages(files: Express.Multer.File[]): Promise<string[]> {
+  public async uploadImages(files: Express.Multer.File[]): Promise<string[]> {
     const results = await Promise.allSettled(
-      files.map((file) => this.supabaseStorage.uploadImage(`${this.IMAGES_FOLDER}/${file.originalname}`, file.buffer))
+      files.map((file) => this.supabaseStorage.uploadImage(`${this.IMAGES_FOLDER}/${file.originalname}`, file.buffer, file))
     );
+
+debugger
 
     const uploaded = results
       .filter((result): result is PromiseFulfilledResult<string> => result.status === 'fulfilled')
