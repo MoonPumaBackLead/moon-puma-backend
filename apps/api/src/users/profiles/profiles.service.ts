@@ -20,12 +20,12 @@ export class ProfilesService {
     if (!DateUtil.isOldEnough(data.dateOfBirth, this.minimumAge)) {
       throw new ForbiddenException(`Users of age below ${this.minimumAge} are not allowed to create a profile.`);
     }
-    const profile: Prisma.ProfileCreateInput = {
+    const profile: Prisma.ProfileUpdateInput = {
       ...data,
-      user: { connect: { id: userId } }
+      user: { update: { login: data.newUsername } }
     };
 
-    return this.profilesRepository.create(profile);
+    return this.profilesRepository.update(userId, profile);
   }
 
   async addImage(userId: string, file: Express.Multer.File) {
