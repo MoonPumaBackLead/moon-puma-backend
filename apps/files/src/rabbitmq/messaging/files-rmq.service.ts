@@ -1,31 +1,33 @@
 import { RabbitRPC } from '@golevelup/nestjs-rabbitmq';
 import { Injectable } from '@nestjs/common';
 import { RMQ_CONSTANTS } from '@/libs/rmq/constants';
-import { ConfigService } from '@nestjs/config';
 import { FilesService } from '@/apps/files/src/files.service';
+import { RmqCommandResponse, RmqResponseStatuses } from '@/libs/rmq/interfaces';
 
 @Injectable()
 export class FilesRmqService {
   constructor(private readonly filesService: FilesService) {}
 
-  // @RabbitRPC({
-  //   exchange: process.env.RMQ_EXCHANGE_NAME!,
-  //   routingKey: RMQ_CONSTANTS.UPLOAD_IMAGES_ROUTING_KEY,
-  //   queue: RMQ_CONSTANTS.UPLOAD_IMAGES_QUEUE
-  // })
-
   @RabbitRPC({
-    exchange: 'app-exchange',
-    routingKey: 'upload.images',
-    queue: 'upload-images-queue'
+    exchange: process.env.RMQ_EXCHANGE_NAME!,
+    routingKey: RMQ_CONSTANTS.UPLOAD_IMAGES_ROUTING_KEY,
+    queue: RMQ_CONSTANTS.UPLOAD_IMAGES_QUEUE
   })
-  public async uploadImages(msg: any) {
-    console.log('MESSAGE', msg);
-    await this.filesService.uploadImages(msg);
-    debugger
-    return {
-      response: 42,
-      msg
-    };
+  public async uploadImages(msg: any): Promise<RmqCommandResponse<string[], { message: string }>> {
+    try {
+      const paths = await this.filesService.uploadImages(msg);
+      return {
+        status: RmqResponseStatuses.SUCCESS,
+        payload: paths
+      };
+    } catch (error) {
+      return {
+        status: RmqResponseStatuses.ERROR,
+        payload: [],
+        meta: {
+          message: error?.message
+        }
+      };
+    }
   }
 }

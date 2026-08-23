@@ -16,55 +16,19 @@ export class SupabaseStorage implements FileStorage {
     this.bucketName = this.config.getOrThrow<string>('SUPABASE_BUCKET');
   }
 
-  private generateRandomName(): string {
-    // Варианты:
-    // 1. UUID (самый простой)
-    return crypto.randomUUID();
-
-    // 2. Короткая строка из букв и цифр
-    // return Math.random().toString(36).substring(2, 15);
-
-    // 3. Timestamp + случайное число
-    // return Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
-  }
-
-  async uploadImage(fileName: string, image: Buffer, file:any): Promise<string> {
-    // 1. Извлекаем расширение файла
-    const extension = fileName.includes('.') ? fileName.split('.').pop() : '';
-
-    // 2. Генерируем случайное имя (без расширения)
-    const randomName = this.generateRandomName(); // или crypto.randomUUID()
-
-    // 3. Формируем новое имя: случайное_имя.расширение
-    const newFileName = extension ? `${randomName}.${extension}` : randomName;
-
-    // 4. Формируем путь
-    const path = newFileName
-
-
-
+  //принимает на входе уникальное имя
+  async uploadImage(fileName: string, image: Buffer, file: any): Promise<string> {
     const bufferedImage = Buffer.from(image);
 
-    console.log('Original size:', file.size);
-    console.log('Restored buffer size:', bufferedImage.length); // Должно совпадать!
-
-
-
-
-    debugger
-
-    const { error } = await this.supabase.storage.from(this.bucketName).upload(path, bufferedImage, {
-      contentType:file.mimetype,
+    const { error } = await this.supabase.storage.from(this.bucketName).upload(fileName, bufferedImage, {
+      contentType: file.mimetype
     });
 
-    debugger
-
     if (error) {
-      console.error(error);
       throw new InternalServerErrorException('Error during upload');
     }
 
-    return path;
+    return this.getLink(fileName);
   }
 
   async delete(path: string): Promise<boolean> {

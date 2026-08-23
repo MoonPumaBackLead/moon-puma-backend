@@ -1,12 +1,17 @@
-import { ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException
+} from '@nestjs/common';
 import { PostsRepository } from '@/apps/api/src/posts/posts.repository';
 import { PostData } from '@/apps/api/src/posts/types';
 import { CreateOrUpdatePostDto } from '@/apps/api/src/posts/dto/create-or-update-post.dto';
-import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
-import { randomUUID as uuid } from 'crypto';
 import { ConfigService } from '@nestjs/config';
-import { RMQ_CONSTANTS } from '@/libs/rmq/constants';
 import { ApiRmqService } from '@/apps/api/src/rabbitmq/messaging/api-rmq.service';
+import { Prisma } from '@/libs/prisma/generated/prisma';
+import { RmqResponseStatuses } from '@/libs/rmq/interfaces';
 
 @Injectable()
 export class PostsService {
@@ -19,26 +24,27 @@ export class PostsService {
   ) {}
 
   async create(data: PostData, files: Express.Multer.File[]) {
-    const { userId, description } = data;
+    try {
+      const { userId, description } = data;
+      const { status, payload } = await this.rmqAdapter.uploadImagesCommand(files);
 
-    //TODO здесь файловый сервис должен сохранить фотки поста, команда
-    // const paths = await this.uploadImages(files);
+      if (!status || status === RmqResponseStatuses.ERROR) {
+        throw new InternalServerErrorException(
+          'Failed to upload post images: files service did not respond successfully'
+        );
+      }
 
-    const paths = await this.rmqAdapter.uploadImages(files)
+      const post: Prisma.PostCreateInput = {
+        description,
+        imageUrls: payload,
+        user: { connect: { id: userId } }
+      };
 
-    // const post: Prisma.PostCreateInput = {
-    //   description,
-    //   imageUrls: paths.map((path) => this.supabaseStorage.getLink(path)),
-    //   user: { connect: { id: userId } }
-    // };
-
-    // try {
-    //   return await this.postsRepository.create(post);
-    // } catch (error) {
-    //   // пост не создался — картинки в хранилище уже не на что ссылаться
-    //   await this.removeImages(paths);
-    //   throw error;
-    // }
+      return await this.postsRepository.create(post);
+    } catch (error) {
+      this.logger.error(error);
+      throw error;
+    }
   }
 
   async update(postId: string, userId: string, data: CreateOrUpdatePostDto) {
