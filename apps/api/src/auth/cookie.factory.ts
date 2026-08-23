@@ -23,6 +23,7 @@ export class CookieFactory {
         secure: true,
         path: '/',
         maxAge: DateUtil.minutesToMilliseconds(this.configService.getOrThrow('JWT_ACCESS_TOKEN_EXPIRATION_MINS')),
+        //TODO домен фронта унести в env
         ...(IS_DEV_MODE ? {} : { domain: '.moonpuma.site' })
       }
     };

@@ -1,3 +1,4 @@
+//TODO возможно унести в env, подумать
 export enum RMQ_CONSTANTS {
   UPLOAD_IMAGES_ROUTING_KEY = 'upload.images',
   DELETE_IMAGES_ROUTING_KEY = 'delete.images',

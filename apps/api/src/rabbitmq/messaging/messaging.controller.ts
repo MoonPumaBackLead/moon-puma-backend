@@ -11,6 +11,7 @@ class PublishMessageDto {
   payload: unknown;
 }
 
+//Tолько для DEV, работа с rmq напрямую из API для отладки
 @Controller('messaging')
 export class MessagingController {
   constructor(private readonly amqpConnection: AmqpConnection) {}

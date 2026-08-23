@@ -10,6 +10,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       useFactory: async (config: ConfigService) => ({
         exchanges: [
           {
+            //TODO подумать где хранить env для RMQ
             name: config.getOrThrow<string>('RMQ_EXCHANGE_NAME'),
             type: config.getOrThrow<string>('RMQ_EXCHANGE_TYPE')
           }
