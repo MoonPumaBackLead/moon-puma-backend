@@ -11,7 +11,7 @@ export class SupabaseStorage implements FileStorage {
   constructor(private readonly config: ConfigService) {
     this.supabase = createClient<any, 'public', 'public'>(
       this.config.getOrThrow<string>('SUPABASE_URL'),
-      this.config.getOrThrow<string>('SUPABASE_KEY')
+      this.config.getOrThrow<string>('SUPABASE_KEY'),
     );
     this.bucketName = this.config.getOrThrow<string>('SUPABASE_BUCKET');
   }
@@ -21,7 +21,7 @@ export class SupabaseStorage implements FileStorage {
     const bufferedImage = Buffer.from(image);
 
     const { error } = await this.supabase.storage.from(this.bucketName).upload(fileName, bufferedImage, {
-      contentType: file.mimetype
+      contentType: file.mimetype,
     });
 
     if (error) {
@@ -32,9 +32,20 @@ export class SupabaseStorage implements FileStorage {
   }
 
   async delete(path: string): Promise<boolean> {
-    const { error } = await this.supabase.storage.from(this.bucketName).remove([path]);
+    const deleted = await this.deleteMany([path]);
+    return deleted.length > 0;
+  }
 
-    return !error;
+  async deleteMany(paths: string[]): Promise<string[]> {
+    if (!paths.length) return [];
+
+    const { data, error } = await this.supabase.storage.from(this.bucketName).remove(paths);
+
+    if (error) {
+      throw new InternalServerErrorException('Error during delete');
+    }
+
+    return (data ?? []).map((item) => item.name);
   }
 
   async deleteAll(): Promise<boolean> {

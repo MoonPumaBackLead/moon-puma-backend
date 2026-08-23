@@ -8,7 +8,6 @@ import {
 import { PostsRepository } from '@/apps/api/src/posts/posts.repository';
 import { PostData } from '@/apps/api/src/posts/types';
 import { CreateOrUpdatePostDto } from '@/apps/api/src/posts/dto/create-or-update-post.dto';
-import { ConfigService } from '@nestjs/config';
 import { ApiRmqService } from '@/apps/api/src/rabbitmq/messaging/api-rmq.service';
 import { Prisma } from '@/libs/prisma/generated/prisma';
 import { RmqResponseStatuses } from '@/libs/rmq/interfaces';
@@ -19,7 +18,6 @@ export class PostsService {
 
   constructor(
     private postsRepository: PostsRepository,
-    private configService: ConfigService,
     private readonly rmqAdapter: ApiRmqService
   ) {}
 
@@ -75,9 +73,6 @@ export class PostsService {
     await this.postsRepository.delete(postId);
 
     const paths = post.imageUrls.filter((path): path is string => path !== null);
-
-    //TODO здесь файловый сервис должен удалить фотки поста, команда
-    // передадим post.imageUrls которые на стороне файлового сервсив будут обработаны через toStoragePath, будет вызов await this.removeImages(post.imageUrls)
-    // await this.removeImages(paths);
+    await this.rmqAdapter.removePostImagesEvent(paths);
   }
 }

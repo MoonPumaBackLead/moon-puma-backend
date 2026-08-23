@@ -1,11 +1,11 @@
-import { RabbitRPC } from '@golevelup/nestjs-rabbitmq';
+import { RabbitRPC, RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
 import { Injectable } from '@nestjs/common';
 import { RMQ_CONSTANTS } from '@/libs/rmq/constants';
 import { FilesService } from '@/apps/files/src/files.service';
 import { RmqCommandResponse, RmqResponseStatuses } from '@/libs/rmq/interfaces';
 
 @Injectable()
-export class FilesRmqService {
+export class FilesRmqController {
   constructor(private readonly filesService: FilesService) {}
 
   @RabbitRPC({
@@ -13,7 +13,7 @@ export class FilesRmqService {
     routingKey: RMQ_CONSTANTS.UPLOAD_IMAGES_ROUTING_KEY,
     queue: RMQ_CONSTANTS.UPLOAD_IMAGES_QUEUE
   })
-  public async uploadImages(msg: any): Promise<RmqCommandResponse<string[], { message: string }>> {
+  public async uploadImages(msg: Express.Multer.File[]): Promise<RmqCommandResponse<string[], { message: string }>> {
     try {
       const paths = await this.filesService.uploadImages(msg);
       return {
@@ -29,5 +29,14 @@ export class FilesRmqService {
         }
       };
     }
+  }
+
+  @RabbitSubscribe({
+    exchange: process.env.RMQ_EXCHANGE_NAME!,
+    routingKey: RMQ_CONSTANTS.DELETE_IMAGES_ROUTING_KEY,
+    queue: RMQ_CONSTANTS.DELETE_IMAGES_QUEUE
+  })
+  public async deleteImagesForPost(msg: string[]) {
+    await this.filesService.removeImagesForPost(msg);
   }
 }

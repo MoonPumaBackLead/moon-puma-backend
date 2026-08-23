@@ -1,5 +1,5 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID as uuid } from 'crypto';
 import { RMQ_CONSTANTS } from '@/libs/rmq/constants';
 import { ConfigService } from '@nestjs/config';
@@ -7,6 +7,8 @@ import { RmqCommandResponse } from '@/libs/rmq/interfaces';
 
 @Injectable()
 export class ApiRmqService {
+  private readonly logger = new Logger(ApiRmqService.name);
+
   constructor(
     private readonly amqpConnection: AmqpConnection,
     private configService: ConfigService
@@ -20,5 +22,19 @@ export class ApiRmqService {
       routingKey: RMQ_CONSTANTS.UPLOAD_IMAGES_ROUTING_KEY,
       payload: files
     });
+  }
+
+  public async removePostImagesEvent(itemsForDelete: string[]): Promise<void> {
+    const exchange = this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME');
+
+    try {
+      const published = await this.amqpConnection.publish(
+        exchange,
+        RMQ_CONSTANTS.DELETE_IMAGES_ROUTING_KEY,
+        itemsForDelete
+      );
+    } catch (error) {
+      this.logger.error(`Failed to publish delete.images event for paths=${JSON.stringify(itemsForDelete)}`, error);
+    }
   }
 }

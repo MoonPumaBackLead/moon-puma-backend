@@ -1,6 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import * as storageInterface from '../src/adapters/file-storage/storage.interface';
-import { FilesRmqService } from '@/apps/files/src/rabbitmq/messaging/files-rmq.service';
 import { PathsUtils } from '@/apps/files/src/paths.utils';
 
 @Injectable()
@@ -27,15 +26,12 @@ export class FilesService {
   public async uploadImages(files: Express.Multer.File[]): Promise<string[]> {
     const results = await Promise.allSettled(
       files.map((file) => {
-        let path = `${this.IMAGES_FOLDER}/${PathsUtils.buildFileName(file.originalname)}`;
-        debugger
         return this.supabaseStorage.uploadImage(
-            path,
-            file.buffer,
-            file,
-          );
-        }
-      )
+          `${this.IMAGES_FOLDER}/${PathsUtils.buildFileName(file.originalname)}`,
+          file.buffer,
+          file
+        );
+      })
     );
 
     const uploaded = results
@@ -45,7 +41,7 @@ export class FilesService {
     const failed = results.find((result) => result.status === 'rejected');
 
     if (failed) {
-      await this.removeImages(uploaded);
+      await this.removeImagesForPost(uploaded);
       throw failed.reason;
     }
 
@@ -56,20 +52,35 @@ export class FilesService {
     return await this.supabaseStorage.delete(path);
   }
 
-  private async removeImages(paths: string[]): Promise<void> {
-    await Promise.all(
-      paths.map(async (path) => {
-        try {
-          const deleted = await this.supabaseStorage.delete(path);
+  /**
+   * Удаляет картинки поста из хранилища одним batch-запросом вместо
+   * отдельного вызова на каждый файл.
+   */
+  public async removeImagesForPost(imageUrls: string[]): Promise<void> {
+    const paths = imageUrls
+      .map((imageUrl) => {
+        const path = this.toStoragePath(imageUrl);
 
-          if (!deleted) {
-            this.logger.error(`Failed to delete image from storage: ${path}`);
-          }
-        } catch (error) {
-          this.logger.error(`Error while deleting image from storage: ${path}`, error);
+        if (!path) {
+          this.logger.error(`Could not resolve storage path from image URL: ${imageUrl}`);
         }
+
+        return path;
       })
-    );
+      .filter((path): path is string => path !== null);
+
+    if (!paths.length) return;
+
+    try {
+      const deleted = await this.supabaseStorage.deleteMany(paths);
+      const notDeleted = paths.filter((path) => !deleted.includes(path));
+
+      if (notDeleted.length) {
+        this.logger.error(`Failed to delete images from storage: ${notDeleted.join(', ')}`);
+      }
+    } catch (error) {
+      this.logger.error(`Error while deleting images from storage: ${paths.join(', ')}`, error);
+    }
   }
 
   /**
