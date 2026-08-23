@@ -1,6 +1,7 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import * as storageInterface from '../src/adapters/file-storage/storage.interface';
 import { PathsUtils } from '@/apps/files/src/paths.utils';
+import { UploadAvatarPayload } from '@/libs/rmq/interfaces';
 
 @Injectable()
 export class FilesService {
@@ -10,12 +11,20 @@ export class FilesService {
   ) {}
   private readonly logger = new Logger(FilesService.name);
   private readonly IMAGES_FOLDER = 'images';
+  private readonly AVATARS_FOLDER = 'avatars';
 
-  async addImage(file: Express.Multer.File): Promise<string> {
-    const { originalname } = file;
+  async updateAvatar(msg: UploadAvatarPayload): Promise<string> {
+    try {
+      const { file, currentImageUrl } = msg;
+      if (currentImageUrl) {
+        const avatarPath = this.toStoragePath(currentImageUrl);
+        await this.delete(avatarPath);
+      }
 
-    const path = await this.supabaseStorage.uploadImage(originalname, file.buffer, file);
-    return this.supabaseStorage.getLink(path);
+      return await this.uploadToFolder(this.AVATARS_FOLDER, file);
+    } catch (e) {
+      throw new InternalServerErrorException(e.message);
+    }
   }
 
   /**
@@ -25,13 +34,7 @@ export class FilesService {
    */
   public async uploadImages(files: Express.Multer.File[]): Promise<string[]> {
     const results = await Promise.allSettled(
-      files.map((file) => {
-        return this.supabaseStorage.uploadImage(
-          `${this.IMAGES_FOLDER}/${PathsUtils.buildFileName(file.originalname)}`,
-          file.buffer,
-          file
-        );
-      })
+      files.map((file) => this.uploadToFolder(this.IMAGES_FOLDER, file))
     );
 
     const uploaded = results
@@ -48,7 +51,10 @@ export class FilesService {
     return uploaded;
   }
 
-  async delete(path: string): Promise<boolean> {
+  async delete(path: string | null): Promise<boolean> {
+    if (!path) {
+      return false;
+    }
     return await this.supabaseStorage.delete(path);
   }
 
@@ -112,5 +118,13 @@ export class FilesService {
   private toStoragePath(imageUrl: string): string | null {
     const index = imageUrl.indexOf(`/${this.IMAGES_FOLDER}/`);
     return index === -1 ? null : imageUrl.slice(index + 1);
+  }
+
+  /**
+   * Заливает файл в указанную папку хранилища с сгенерированным именем.
+   * Общая точка загрузки для аватарок и картинок постов.
+   */
+  private uploadToFolder(folder: string, file: Express.Multer.File): Promise<string> {
+    return this.supabaseStorage.uploadImage(`${folder}/${PathsUtils.buildFileName(file.originalname)}`, file.buffer, file);
   }
 }

@@ -25,6 +25,10 @@ RUN npm install
 
 # Bundle app source code
 COPY --chown=node . .
+# TODO, подумать над мультистейджбилд, разнести по этапам миграции -> клиент -> билд -> запуск
+# 1. yarn prisma:migrate:deploy
+#  2. yarn prisma:generate:client
+#  3. yarn build
 
 RUN npm run prisma:generate:client --schema=./libs/prisma/schema.prisma
 RUN npm run build:${SERVICE}

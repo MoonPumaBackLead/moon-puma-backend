@@ -73,6 +73,6 @@ export class PostsService {
     await this.postsRepository.delete(postId);
 
     const paths = post.imageUrls.filter((path): path is string => path !== null);
-    await this.rmqAdapter.removePostImagesEvent(paths);
+    await this.rmqAdapter.removeImagesEvent(paths);
   }
 }

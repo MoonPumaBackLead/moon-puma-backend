@@ -1,8 +1,16 @@
-import { ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException
+} from '@nestjs/common';
 import { Prisma } from '@/libs/prisma';
 import { ProfilesRepository } from '@/apps/api/src/users/profiles/profiles.repository';
 import { UpdateProfileDto } from '@/apps/api/src/users/profiles/dto/update-profile.dto';
 import { DateUtil } from '@/apps/api/src/common/utils/date.util';
+import { ApiRmqService } from '@/apps/api/src/rabbitmq/messaging/api-rmq.service';
+import { RmqResponseStatuses } from '@/libs/rmq/interfaces';
 
 @Injectable()
 export class ProfilesService {
@@ -10,7 +18,8 @@ export class ProfilesService {
   private readonly minimumAge: number = 13;
 
   constructor(
-    private readonly profilesRepository: ProfilesRepository
+    private readonly profilesRepository: ProfilesRepository,
+    private readonly rmqService: ApiRmqService
   ) {}
 
   async editProfile(userId: string, data: UpdateProfileDto) {
@@ -25,37 +34,39 @@ export class ProfilesService {
     return this.profilesRepository.create(profile);
   }
 
-  async addImage(userId: string, file: Express.Multer.File) {
-    const { originalname } = file;
-
-    // const path = await this.supabaseStorage.uploadImage(originalname, file.buffer);
-    // const imageUrl = this.supabaseStorage.getLink(path);
-    // const updatePhoto: Prisma.ProfileUpdateInput = { imageUrl };
-
-    // return this.profilesRepository.update(userId, updatePhoto);
-  }
-
-  async deleteImage(userId: string): Promise<void> {
+  async updateAvatar(userId: string, file: Express.Multer.File) {
     const profile = await this.profilesRepository.findById(userId);
 
     if (!profile) {
       throw new NotFoundException('User profile not found');
     }
 
+    const { imageUrl: currentImageUrl } = profile;
+
+    const { status, payload } = await this.rmqService.uploadAvatarCommand({ file, currentImageUrl });
+
+    if (!status || status === RmqResponseStatuses.ERROR) {
+      throw new InternalServerErrorException('Failed to upload avatar: files service did not respond successfully');
+    }
+
+    const updatePhotoUserDTO: Prisma.ProfileUpdateInput = { imageUrl: payload };
+
+    return this.profilesRepository.update(userId, updatePhotoUserDTO);
+  }
+
+  async deleteAvatar(userId: string): Promise<void> {
+    const profile = await this.profilesRepository.findById(userId);
+
+    if (!profile) {
+      throw new NotFoundException('User profile not found');
+    }
+
+    const { imageUrl } = profile;
+
     await this.profilesRepository.update(userId, { imageUrl: null });
 
-    if (profile.imageUrl) {
-      try {
-        const index = profile.imageUrl.indexOf('/images/');
-        const path = profile.imageUrl.slice(index + 1);
-        // const deleted = await this.supabaseStorage.delete(path);
-
-        // if (!deleted) {
-        //   this.logger.error(`Failed to delete image from storage for user profile ${userId}: ${profile.imageUrl}`);
-        // }
-      } catch (error) {
-        this.logger.error(`Error while deleting image from storage for user profile ${userId}`, error);
-      }
+    if (imageUrl) {
+      await this.rmqService.removeImagesEvent([imageUrl]);
     }
   }
 }

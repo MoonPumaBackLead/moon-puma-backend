@@ -114,13 +114,13 @@ export class UsersController {
     @UploadedFile(uploadPhotoForAvatarPipe)
     file: Express.Multer.File
   ) {
-    return this.profileService.addImage(user.id, file);
+    return this.profileService.updateAvatar(user.id, file);
   }
 
   @Auth()
   @Delete('avatar')
   removeAvatar(@CurrentUser() user: AuthUser) {
-    return this.profileService.deleteImage(user.id);
+    return this.profileService.deleteAvatar(user.id);
   }
 
 

@@ -17,6 +17,7 @@ export class SupabaseStorage implements FileStorage {
   }
 
   //принимает на входе уникальное имя
+  //TODO пофиксить any
   async uploadImage(fileName: string, image: Buffer, file: any): Promise<string> {
     const bufferedImage = Buffer.from(image);
 

@@ -9,11 +9,12 @@ import { ProfilesRepository } from '@/apps/api/src/users/profiles/profiles.repos
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 import { JwtAppModule } from '@/apps/api/src/auth/jwt/jwt-app.module';
+import { ApiRmqModule } from '@/apps/api/src/rabbitmq/rabbitmq.module';
 
 @Module({
   controllers: [UsersController],
   providers: [UsersService, UsersRepository, ProfilesService, ProfilesRepository, PostsQueryRepo, SessionsRepository],
-  imports: [PrismaModule, ConfigModule, JwtAppModule],
+  imports: [PrismaModule, ConfigModule, JwtAppModule, ApiRmqModule],
   exports: [UsersRepository]
 })
 export class UsersModule {}

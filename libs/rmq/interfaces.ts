@@ -8,3 +8,8 @@ export interface RmqCommandResponse<T, K = unknown> {
   payload: T;
   meta?: K;
 }
+
+export interface UploadAvatarPayload {
+  file: Express.Multer.File;
+  currentImageUrl: string | null;
+}

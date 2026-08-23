@@ -3,7 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID as uuid } from 'crypto';
 import { RMQ_CONSTANTS } from '@/libs/rmq/constants';
 import { ConfigService } from '@nestjs/config';
-import { RmqCommandResponse } from '@/libs/rmq/interfaces';
+import { RmqCommandResponse, UploadAvatarPayload } from '@/libs/rmq/interfaces';
 
 @Injectable()
 export class ApiRmqService {
@@ -13,6 +13,16 @@ export class ApiRmqService {
     private readonly amqpConnection: AmqpConnection,
     private configService: ConfigService
   ) {}
+
+  public async uploadAvatarCommand(payload:UploadAvatarPayload): Promise<RmqCommandResponse<string>> {
+    return this.amqpConnection.request({
+      timeout: +RMQ_CONSTANTS.UPLOAD_IMAGES_REQUEST_TIMEOUT,
+      correlationId: uuid(),
+      exchange: this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME'),
+      routingKey: RMQ_CONSTANTS.UPLOAD_IMAGES_ROUTING_KEY,
+      payload
+    });
+  }
 
   public async uploadImagesCommand(files: Express.Multer.File[]): Promise<RmqCommandResponse<string[]>> {
     return this.amqpConnection.request({
@@ -24,7 +34,7 @@ export class ApiRmqService {
     });
   }
 
-  public async removePostImagesEvent(itemsForDelete: string[]): Promise<void> {
+  public async removeImagesEvent(itemsForDelete: string[]): Promise<void> {
     const exchange = this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME');
 
     try {
