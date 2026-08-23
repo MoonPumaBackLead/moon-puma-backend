@@ -1,12 +1,10 @@
 import { Module } from '@nestjs/common';
-import { FilesRmqController } from './messaging/files-rmq-controller.service';
+import { FilesRmqController } from './files.rmq-controller';
 import { CommonRMQModule } from '@/libs/rmq/rabbitmq.module';
-import { FilesService } from '@/apps/files/src/files.service';
-import { StorageModule } from '@/apps/files/src/adapters/file-storage/storage.module';
+import { FilesModule } from '../files/files.module';
 
 @Module({
-  imports: [CommonRMQModule, StorageModule],
-  providers: [FilesRmqController, FilesService],
-  exports: [FilesRmqController]
+  imports: [CommonRMQModule, FilesModule],
+  providers: [FilesRmqController]
 })
-export class FilesRmqModule {}
+export class RabbitMQModule {}

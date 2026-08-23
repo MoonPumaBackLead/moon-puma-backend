@@ -1,5 +1,5 @@
 import { Inject, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import * as storageInterface from '../src/adapters/file-storage/storage.interface';
+import * as storageInterface from '../adapters/file-storage/storage.interface';
 import { PathsUtils } from '@/apps/files/src/paths.utils';
 import { UploadAvatarPayload } from '@/libs/rmq/interfaces';
 

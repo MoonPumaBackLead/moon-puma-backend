@@ -1,14 +1,14 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import * as request from 'supertest';
-import { FilesModule } from './../src/files.module';
+import { AppModule } from '../src/appModule';
 
 describe('FilesController (e2e)', () => {
   let app: INestApplication;
 
   beforeEach(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [FilesModule]
+      imports: [AppModule]
     }).compile();
 
     app = moduleFixture.createNestApplication();

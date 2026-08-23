@@ -1,7 +1,7 @@
 import { RabbitRPC, RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
 import { Injectable } from '@nestjs/common';
 import { RMQ_CONSTANTS } from '@/libs/rmq/constants';
-import { FilesService } from '@/apps/files/src/files.service';
+import { FilesService } from '@/apps/files/src/files/files.service';
 import { RmqCommandResponse, RmqResponseStatuses, type UploadAvatarPayload } from '@/libs/rmq/interfaces';
 
 @Injectable()
