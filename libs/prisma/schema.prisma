@@ -34,7 +34,7 @@ model Profile {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   firstName String?
   lastName  String?
-  birthDate DateTime? //TODO дата без времени
+  birthDate DateTime?
   country   String?
   city      String?
   aboutMe   String?
