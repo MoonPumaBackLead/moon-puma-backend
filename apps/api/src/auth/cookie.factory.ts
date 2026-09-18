@@ -24,7 +24,7 @@ export class CookieFactory {
         path: '/',
         maxAge: DateUtil.minutesToMilliseconds(this.configService.getOrThrow('JWT_ACCESS_TOKEN_EXPIRATION_MINS')),
         //TODO домен фронта унести в env
-        ...(IS_DEV_MODE && { domain: '.moonpuma.site' })
+        ...(!IS_DEV_MODE && { domain: '.moonpuma.site' })
       }
     };
   }
@@ -40,7 +40,7 @@ export class CookieFactory {
         path: '/api/v1/auth/refresh-token',
         maxAge: DateUtil.daysToMilliseconds(this.configService.getOrThrow('JWT_REFRESH_TOKEN_EXPIRATION_DAYS')),
         //TODO домен фронта унести в env
-        ...(IS_DEV_MODE && { domain: '.moonpuma.site' })
+        ...(!IS_DEV_MODE && { domain: '.moonpuma.site' })
       }
     };
   }
