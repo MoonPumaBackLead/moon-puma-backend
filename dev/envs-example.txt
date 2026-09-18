@@ -1,0 +1,61 @@
+# Environment variables declared in this file are NOT automatically loaded by Prisma.
+# Please add `import "dotenv/config";` to your `prisma.config.ts` file, or use the Prisma CLI with Bun
+# to load environment variables from .env files: https://pris.ly/prisma-config-env-vars.
+
+# Prisma supports the native connection string format for PostgreSQL, MySQL, SQLite, SQL Server, MongoDB and CockroachDB.
+# See the documentation for all the connection string options: https://pris.ly/d/connection-strings
+
+# The following `prisma+postgres` URL is similar to the URL produced by running a local Prisma Postgres
+# server with the `prisma dev` CLI command, when not choosing any non-default ports or settings. The API key, unlike the
+# one found in a remote Prisma Postgres URL, does not contain any sensitive information.
+
+# DB runs in Docker (docker-compose up -d postgres), app runs on host
+
+
+
+# If app also runs in Docker compose, use service name instead:
+#DATABASE_URL="postgresql://postgres:postgres@postgres:5432/moon_pooma_db?schema=public"
+
+#DB=================================================================================================================
+# wsl + db docker
+#DATABASE_URL="postgresql://postgres:postgres@localhost:5432/moon_pooma_db?schema=public"
+
+# wsl + db docker
+#DATABASE_URL="postgresql://postgres:postgres@localhost:5432/moon_pooma_db?schema=public"
+
+# win + db win
+DATABASE_URL="postgresql://postgres:postgres@localhost:5440/moon_pooma_db?schema=public"
+
+# win + db win + reserve
+#DATABASE_URL="postgresql://postgres:postgres@localhost:5440/moon_pooma_db_res?schema=public"
+
+#JWT===================================================================================================================
+JWT_ACCESS_TOKEN_SECRET=local_dev_secret_refresh
+JWT_ACCESS_TOKEN_EXPIRATION_MINS=120
+JWT_REFRESH_TOKEN_SECRET=local_dev_secret_access
+JWT_REFRESH_TOKEN_EXPIRATION_DAYS=10
+
+#SUPABASE============================================================================================================
+SUPABASE_URL=some
+SUPABASE_KEY=some
+SUPABASE_BUCKET=moon_puma
+
+#RMQ===============================================================================================================
+RMQ_EXCHANGE_TYPE=topic
+RMQ_EXCHANGE_NAME=app-exchange
+RMQ_URL=amqp://guest:guest@localhost:5673
+RMQ_UPLOAD_IMAGES_ROUTING_KEY=upload.images
+RMQ_UPLOAD_AVATAR_ROUTING_KEY=upload.avatar
+RMQ_DELETE_IMAGES_ROUTING_KEY=delete.images
+RMQ_UPLOAD_IMAGES_QUEUE=upload-images-queue
+RMQ_UPLOAD_AVATAR_QUEUE=upload-avatar-queue
+RMQ_DELETE_IMAGES_QUEUE=delete-images-queue
+RMQ_UPLOAD_IMAGES_REQUEST_TIMEOUT=120000
+
+#Unsorted==========================================================================================================
+CURRENT_URL=localhost
+GOOGLE_CLIENT_ID=localhost
+RECAPTCHA_BACK_KEY=some
+MAILER_ADDR=some mail
+GOOGLE_CLIENT_SECRET=some google secret
+MAILER_PASS=some pass
