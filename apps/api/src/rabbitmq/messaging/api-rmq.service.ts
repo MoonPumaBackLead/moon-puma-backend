@@ -1,46 +1,68 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID as uuid } from 'crypto';
-import { RMQ_CONSTANTS } from '@/libs/rmq/constants';
 import { ConfigService } from '@nestjs/config';
-import { RmqCommandResponse, UploadAvatarPayload } from '@/libs/rmq/interfaces';
+import { RmqCommandResponse, RmqResponseStatuses, UploadAvatarPayload } from '@/libs/rmq/interfaces';
 
 @Injectable()
 export class ApiRmqService {
   private readonly logger = new Logger(ApiRmqService.name);
+  private readonly exchange: string;
+  private readonly timeout: number;
 
   constructor(
     private readonly amqpConnection: AmqpConnection,
     private configService: ConfigService
-  ) {}
+  ) {
+    this.exchange = this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME');
+    this.timeout = +this.configService.getOrThrow<string>('RMQ_UPLOAD_IMAGES_REQUEST_TIMEOUT');
+  }
 
-  public async uploadAvatarCommand(payload:UploadAvatarPayload): Promise<RmqCommandResponse<string>> {
-    return this.amqpConnection.request({
-      timeout: +RMQ_CONSTANTS.UPLOAD_IMAGES_REQUEST_TIMEOUT,
-      correlationId: uuid(),
-      exchange: this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME'),
-      routingKey: RMQ_CONSTANTS.UPLOAD_IMAGES_ROUTING_KEY,
-      payload
-    });
+  public async uploadAvatarCommand(payload: UploadAvatarPayload): Promise<RmqCommandResponse<string>> {
+    try {
+      return this.amqpConnection.request({
+        timeout: this.timeout,
+        correlationId: uuid(),
+        exchange: this.exchange,
+        routingKey: this.configService.getOrThrow<string>('RMQ_UPLOAD_AVATAR_ROUTING_KEY'),
+        payload
+      });
+    } catch (error) {
+      console.log("ERROR",error);
+      return {
+        status: RmqResponseStatuses.ERROR,
+        payload: error
+      };
+    }
   }
 
   public async uploadImagesCommand(files: Express.Multer.File[]): Promise<RmqCommandResponse<string[]>> {
-    return this.amqpConnection.request({
-      timeout: +RMQ_CONSTANTS.UPLOAD_IMAGES_REQUEST_TIMEOUT,
-      correlationId: uuid(),
-      exchange: this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME'),
-      routingKey: RMQ_CONSTANTS.UPLOAD_IMAGES_ROUTING_KEY,
-      payload: files
-    });
+    try {
+      debugger
+      return await this.amqpConnection.request({
+        timeout: this.timeout,
+        correlationId: uuid(),
+        exchange: this.exchange,
+        routingKey: this.configService.getOrThrow<string>('RMQ_UPLOAD_IMAGES_ROUTING_KEY'),
+        payload: files
+      });
+      debugger
+    } catch (error) {
+      debugger
+      console.log("ERROR",error);
+      return {
+        status: RmqResponseStatuses.ERROR,
+        payload: error
+      };
+    }
   }
 
   public async removeImagesEvent(itemsForDelete: string[]): Promise<void> {
-    const exchange = this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME');
-
     try {
+      //TODO проверить,протестировать, нужен ли ответ published?
       const published = await this.amqpConnection.publish(
-        exchange,
-        RMQ_CONSTANTS.DELETE_IMAGES_ROUTING_KEY,
+        this.exchange,
+        this.configService.getOrThrow<string>('RMQ_DELETE_IMAGES_ROUTING_KEY'),
         itemsForDelete
       );
     } catch (error) {
