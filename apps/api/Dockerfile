@@ -1,41 +1,39 @@
-# Check out https://hub.docker.com/_/node to select a new base image
-FROM node:24.15-alpine
+# ---------- builder ----------
+FROM node:24.15-alpine as builder
 ARG port
-ARG service
-ENV SERVICE=$service
+# TODO скорее всего не нужен аргумент/переменная service
+#ARG service
+#ENV SERVICE=$service
 ENV PORT=$port
-# Set to a non-root built-in user `node`
-
 USER node
 
-# Create app directory (with user `node`)
-RUN mkdir -p /home/node/dist/${SERVICE}
+WORKDIR /home/app
+COPY --chown=node package.json yarn.lock ./
+RUN yarn install --frozen-lockfile
 
-WORKDIR /home/node/dist/${SERVICE}
-
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
-# where available (npm@5+)
-
-
-
-COPY --chown=node package*.json ./
-
-RUN npm install
-
-# Bundle app source code
 COPY --chown=node . .
-# TODO, подумать над мультистейджбилд, разнести по этапам миграции -> клиент -> билд -> запуск
-# 1. yarn prisma:migrate:deploy
-#  2. yarn prisma:generate:client
-#  3. yarn build
+RUN yarn prisma:generate:client --schema=./libs/prisma/schema.prisma
+RUN yarn build:api
+RUN yarn install --frozen-lockfile --production
 
-RUN npm run prisma:generate:client --schema=./libs/prisma/schema.prisma
-RUN npm run build:${SERVICE}
 
-# Bind to all network interfaces so that it can be mapped to the host OS
+ #---------- runner ----------
+FROM node:24.15-alpine AS runner
+ARG port
+ENV PORT=$port
+USER node
+WORKDIR /app
+
+COPY --chown=node --from=builder /home/app/node_modules ./node_modules
+COPY --chown=node --from=builder /home/app/dist/apps/api ./dist
+# TODO только призму клиент уносить в libs(либо унести в node_modules)
+# TODO отдельный stage для миграций
+COPY --chown=node --from=builder /home/app/libs ./libs
+COPY --chown=node --from=builder /home/app/prisma ./prisma
+COPY --chown=node --from=builder /home/app/package.json ./
 
 EXPOSE ${PORT}
+CMD npm run prisma:migrate:deploy && node /app/dist/main.js
 
-#CMD npm run prisma:migrate:deploy && npm run 'start:api'
-CMD npm run 'start:api'
+
+
