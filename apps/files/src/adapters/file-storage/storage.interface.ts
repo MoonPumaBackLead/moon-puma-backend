@@ -1,7 +1,8 @@
 export interface FileStorage {
   getLink(path: string): string;
-  uploadImage(name: string, image: Buffer): Promise<string>;
+  uploadImage(path: string, image: Buffer, file:any): Promise<string>;
   delete(path: string): Promise<boolean>;
+  deleteMany(paths: string[]): Promise<string[]>;
   deleteAll(): Promise<boolean>;
 }
 

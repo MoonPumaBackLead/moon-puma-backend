@@ -81,6 +81,56 @@
       .hint.error {
         color: #dc2626;
       }
+      .posts {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .post {
+        border: 1px solid #e5e5e5;
+        border-radius: 8px;
+        padding: 12px;
+      }
+      .post-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .post-description {
+        white-space: pre-wrap;
+        margin: 0 0 8px;
+      }
+      .post-meta {
+        font-size: 12px;
+        color: #6b7280;
+        margin: 0 0 8px;
+      }
+      .post-images {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .post-images img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid #e5e5e5;
+      }
+      .delete-btn {
+        width: auto;
+        padding: 6px 12px;
+        font-size: 13px;
+        background: #dc2626;
+        flex-shrink: 0;
+      }
+      .refresh-btn {
+        width: auto;
+        padding: 6px 12px;
+        font-size: 13px;
+        background: #6b7280;
+      }
     </style>
   </head>
   <body>
@@ -123,6 +173,17 @@
 
     <pre id="result"></pre>
 
+    <hr />
+
+    <h1>Посты</h1>
+
+    <div class="status">
+      <span id="posts-status"></span>
+      <button id="refresh-posts-btn" class="refresh-btn" type="button">Обновить список</button>
+    </div>
+
+    <div class="posts" id="posts-list"></div>
+
     <script>
       const API_BASE = 'http://localhost:3001/api/v1';
 
@@ -137,7 +198,7 @@
       // JS их не видно — состояние сессии проверяем через GET /auth/me.
       async function refreshSession() {
         try {
-          const res = await fetch(`${API_BASE}/auth/me`, {
+          const res = await fetch(`${API_BASE}/user/me`, {
             method: 'GET',
             credentials: 'include'
           });
@@ -273,12 +334,118 @@
           result.textContent =
             `Статус: ${res.status} ${res.statusText}\n\n` +
             (typeof body === 'string' ? body : JSON.stringify(body, null, 2));
+
+          if (res.ok) {
+            filesInput.value = '';
+            filesHint.textContent = 'Файлы не выбраны';
+            form.description.value = '';
+            await loadPosts();
+          }
         } catch (err) {
           result.textContent = 'Ошибка запроса: ' + err.message;
         } finally {
           button.disabled = false;
         }
       });
+
+      // --- Список постов и удаление --------------------------------------
+      const postsList = document.getElementById('posts-list');
+      const postsStatus = document.getElementById('posts-status');
+      const refreshPostsBtn = document.getElementById('refresh-posts-btn');
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str ?? '';
+        return div.innerHTML;
+      }
+
+      // imageUrls в посте — это относительный путь в хранилище (не публичный
+      // URL), поэтому картинки могут не отрендериться в <img> — это
+      // ожидаемо для текущей моковой проверки, ниже пути выводятся текстом.
+      function renderPost(post) {
+        const images = (post.imageUrls || []).filter(Boolean);
+
+        return `
+          <div class="post" data-post-id="${escapeHtml(post.id)}">
+            <div class="post-header">
+              <div>
+                <p class="post-meta">id: ${escapeHtml(post.id)} · автор: ${escapeHtml(post.userId)}</p>
+                <p class="post-description">${escapeHtml(post.description)}</p>
+              </div>
+              <button type="button" class="delete-btn" data-post-id="${escapeHtml(post.id)}">Удалить</button>
+            </div>
+            ${
+              images.length
+                ? `<div class="post-images">${images
+                    .map((path) => `<img src="${escapeHtml(path)}" alt="${escapeHtml(path)}" loading="lazy" />`)
+                    .join('')}</div>
+                   <p class="post-meta">${images.map((p) => escapeHtml(p)).join(', ')}</p>`
+                : '<p class="post-meta">Без картинок</p>'
+            }
+          </div>
+        `;
+      }
+
+      async function loadPosts() {
+        postsStatus.textContent = 'Загрузка...';
+
+        try {
+          const res = await fetch(`${API_BASE}/posts?page=1`, {
+            method: 'GET',
+            credentials: 'include'
+          });
+
+          if (!res.ok) {
+            postsStatus.textContent = `Ошибка загрузки: ${res.status} ${res.statusText}`;
+            postsList.innerHTML = '';
+            return;
+          }
+
+          const data = await res.json();
+          const items = data.items || [];
+
+          postsStatus.textContent = items.length
+            ? `Показано ${items.length} из ${data.totalCount}`
+            : 'Постов пока нет';
+
+          postsList.innerHTML = items.map(renderPost).join('');
+        } catch (err) {
+          postsStatus.textContent = 'Ошибка запроса: ' + err.message;
+        }
+      }
+
+      postsList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.delete-btn');
+        if (!btn) return;
+
+        const postId = btn.dataset.postId;
+        btn.disabled = true;
+        btn.textContent = 'Удаление...';
+
+        try {
+          const res = await fetch(`${API_BASE}/posts/${postId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+          });
+
+          if (res.ok) {
+            await loadPosts();
+          } else {
+            const text = await res.text();
+            postsStatus.textContent = `Не удалось удалить: ${res.status} ${res.statusText}` + (text ? ` — ${text}` : '');
+            btn.disabled = false;
+            btn.textContent = 'Удалить';
+          }
+        } catch (err) {
+          postsStatus.textContent = 'Ошибка запроса: ' + err.message;
+          btn.disabled = false;
+          btn.textContent = 'Удалить';
+        }
+      });
+
+      refreshPostsBtn.addEventListener('click', loadPosts);
+
+      loadPosts();
     </script>
   </body>
 </html>

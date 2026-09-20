@@ -5,13 +5,13 @@ import { PostsRepository } from './posts.repository';
 import { ConfigModule } from '@nestjs/config';
 import { PostsController } from '@/apps/api/src/posts/posts.controller';
 import { AuthModule } from '@/apps/api/src/auth/auth.module';
-import { StorageModule } from '@/apps/api/src/adapters/file-storage/storage.module';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 import { JwtAppModule } from '@/apps/api/src/auth/jwt/jwt-app.module';
+import { ApiRmqModule } from '@/apps/api/src/rabbitmq/rabbitmq.module';
 
 @Module({
   providers: [PostsService, PostsRepository, PostsQueryRepo],
-  imports: [PrismaModule, ConfigModule, AuthModule, StorageModule, JwtAppModule],
+  imports: [PrismaModule, ConfigModule, AuthModule, JwtAppModule, ApiRmqModule],
   controllers: [PostsController],
   exports: [PostsRepository]
 })

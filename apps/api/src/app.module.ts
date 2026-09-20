@@ -6,10 +6,10 @@ import { AppService } from './app.service';
 import { UsersModule } from './users/users.module';
 import { AuthModule } from './auth/auth.module';
 import { PostsModule } from '@/apps/api/src/posts/posts.module';
-import { AppRMQModule } from '@/libs/rmq/rabbitmq.module';
 
 @Module({
   imports: [
+    PostsModule,
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot({
       throttlers: [
@@ -19,9 +19,7 @@ import { AppRMQModule } from '@/libs/rmq/rabbitmq.module';
       ]
     }),
     UsersModule,
-    AuthModule,
-    PostsModule,
-    AppRMQModule
+    AuthModule
   ],
   controllers: [AppController],
   providers: [AppService]

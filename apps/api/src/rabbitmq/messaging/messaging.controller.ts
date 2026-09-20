@@ -11,6 +11,7 @@ class PublishMessageDto {
   payload: unknown;
 }
 
+//Tолько для DEV, работа с rmq напрямую из API для отладки
 @Controller('messaging')
 export class MessagingController {
   constructor(private readonly amqpConnection: AmqpConnection) {}
@@ -25,11 +26,12 @@ export class MessagingController {
   @Post('rpc')
   public async rpc(@Body() body: PublishMessageDto) {
     const routingKey = body.routingKey ?? 'rpc-route';
-    return this.amqpConnection.request({
-      exchange: 'app-exchange',
-      routingKey,
-      payload: body.payload
-    });
+    // return this.amqpConnection.request({
+    //   exchange: 'app-exchange',
+    //   routingKey,
+    //   payload: body.payload
+    // });
+
   }
 
   @Post('test')
