@@ -1,4 +1,22 @@
 services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      args:
+        service: api
+        port: 3000
+    env_file:
+        - .env.docker
+  files:
+    build:
+      context: .
+      dockerfile: apps/files/Dockerfile
+      args:
+        service: files
+        port: 3001
+    env_file:
+      - .env.docker
   rabbit-moon-puma:
     image: rabbitmq:4-management
     container_name: rabbit-moon-puma-c
