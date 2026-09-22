@@ -33,7 +33,8 @@ COPY --chown=node --from=builder /home/app/prisma ./prisma
 COPY --chown=node --from=builder /home/app/package.json ./
 
 EXPOSE ${PORT}
-CMD npm run prisma:migrate:deploy && node /app/dist/main.js
+#CMD npm run prisma:migrate:deploy && node /app/dist/main.js
+CMD node /app/dist/main.js
 
 
 
