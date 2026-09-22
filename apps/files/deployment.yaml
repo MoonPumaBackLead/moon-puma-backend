@@ -24,3 +24,69 @@ spec:
              runAsUser: 1000         # опционально
            ports:
              - containerPort: PORT_CONTAINER
+           env:
+             - name: SUPABASE_URL
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: SUPABASE_URL
+             - name: SUPABASE_KEY
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: SUPABASE_KEY
+             - name: RMQ_EXCHANGE_TYPE
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_EXCHANGE_TYPE
+             - name: RMQ_EXCHANGE_NAME
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_EXCHANGE_NAME
+             - name: RMQ_URL
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_URL
+             - name: RMQ_UPLOAD_IMAGES_ROUTING_KEY
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_UPLOAD_IMAGES_ROUTING_KEY
+             - name: RMQ_UPLOAD_AVATAR_ROUTING_KEY
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_UPLOAD_AVATAR_ROUTING_KEY
+             - name: RMQ_DELETE_IMAGES_ROUTING_KEY
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_DELETE_IMAGES_ROUTING_KEY
+             - name: RMQ_UPLOAD_IMAGES_QUEUE
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_UPLOAD_IMAGES_QUEUE
+             - name: RMQ_UPLOAD_AVATAR_QUEUE
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_UPLOAD_AVATAR_QUEUE
+             - name: RMQ_DELETE_IMAGES_QUEUE
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_DELETE_IMAGES_QUEUE
+             - name: RMQ_UPLOAD_IMAGES_REQUEST_TIMEOUT
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: RMQ_UPLOAD_IMAGES_REQUEST_TIMEOUT
+             - name: SUPABASE_BUCKET
+               valueFrom:
+                 secretKeyRef:
+                   name: moonpuma-back-files-production-config-secret
+                   key: SUPABASE_BUCKET
