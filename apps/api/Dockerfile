@@ -1,5 +1,6 @@
 # ---------- builder ----------
 FROM node:24.15-alpine as builder
+#FROM node:24.15-alpine
 ARG port
 # TODO скорее всего не нужен аргумент/переменная service
 #ARG service
@@ -7,7 +8,8 @@ ARG port
 ENV PORT=$port
 USER node
 
-WORKDIR /home/app
+RUN mkdir -p /home/node
+WORKDIR /home/node
 COPY --chown=node package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
 
@@ -22,18 +24,19 @@ FROM node:24.15-alpine AS runner
 ARG port
 ENV PORT=$port
 USER node
-WORKDIR /app
+WORKDIR /home
 
-COPY --chown=node --from=builder /home/app/node_modules ./node_modules
-COPY --chown=node --from=builder /home/app/dist/apps/api ./dist
+COPY --chown=node --from=builder /home/node/node_modules ./node_modules
+COPY --chown=node --from=builder /home/node/dist/apps/api ./dist
 # TODO только призму клиент уносить в libs(либо унести в node_modules)
 # TODO отдельный stage для миграций
-COPY --chown=node --from=builder /home/app/libs ./libs
-COPY --chown=node --from=builder /home/app/prisma ./prisma
-COPY --chown=node --from=builder /home/app/package.json ./
+COPY --chown=node --from=builder /home/node/libs ./libs
+COPY --chown=node --from=builder /home/node/prisma ./prisma
+COPY --chown=node --from=builder /home/node/package.json ./
 
 EXPOSE ${PORT}
-CMD npm run prisma:migrate:deploy && node /app/dist/main.js
+#CMD npm run prisma:migrate:deploy && node /node/dist/main.js
+CMD ["node", "dist/main.js"]
 
 
 
