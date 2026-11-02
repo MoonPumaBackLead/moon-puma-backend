@@ -28,7 +28,7 @@ export class ApiRmqService {
         payload
       });
     } catch (error) {
-      console.log("ERROR",error);
+      console.log('ERROR', error);
       return {
         status: RmqResponseStatuses.ERROR,
         payload: error
@@ -38,7 +38,7 @@ export class ApiRmqService {
 
   public async uploadImagesCommand(files: Express.Multer.File[]): Promise<RmqCommandResponse<string[]>> {
     try {
-      debugger
+      debugger;
       return await this.amqpConnection.request({
         timeout: this.timeout,
         correlationId: uuid(),
@@ -46,10 +46,10 @@ export class ApiRmqService {
         routingKey: this.configService.getOrThrow<string>('RMQ_UPLOAD_IMAGES_ROUTING_KEY'),
         payload: files
       });
-      debugger
+      debugger;
     } catch (error) {
-      debugger
-      console.log("ERROR",error);
+      debugger;
+      console.log('ERROR', error);
       return {
         status: RmqResponseStatuses.ERROR,
         payload: error
@@ -67,6 +67,24 @@ export class ApiRmqService {
       );
     } catch (error) {
       this.logger.error(`Failed to publish delete.images event for paths=${JSON.stringify(itemsForDelete)}`, error);
+    }
+  }
+
+  public async createPaymentCommand(userId: string): Promise<RmqCommandResponse<string>> {
+    try {
+      return this.amqpConnection.request({
+        timeout: this.timeout,
+        correlationId: uuid(),
+        exchange: this.exchange,
+        routingKey: this.configService.getOrThrow<string>('RMQ_CREATE_PAYMENT_ROUTING_KEY'),
+        payload: userId
+      });
+    } catch (error) {
+      console.log('ERROR', error);
+      return {
+        status: RmqResponseStatuses.ERROR,
+        payload: error
+      };
     }
   }
 }

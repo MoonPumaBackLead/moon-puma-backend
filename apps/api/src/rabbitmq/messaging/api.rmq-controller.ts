@@ -1,0 +1,18 @@
+import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { RabbitSubscribe } from '@golevelup/nestjs-rabbitmq';
+import { SubsService } from '@/apps/api/src/users/subscriptions/subs.service';
+
+@Injectable()
+export class ApiRmqController {
+  constructor(
+    @Inject(forwardRef(() => SubsService))
+    private readonly subsService: SubsService
+  ) {}
+
+  @RabbitSubscribe({
+    name: 'succeededPayment'
+  })
+  public async grantSubscription(userId: string, paymentId: string): Promise<void> {
+    await this.subsService.activateSubscription(userId, paymentId);
+  }
+}

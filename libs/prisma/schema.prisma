@@ -23,9 +23,11 @@ model User {
   updatedAt          DateTime          @updatedAt
   confirmationData   ConfirmationData?
   googleAuthProvider GoogleOAuth?
+  isSubed            Boolean?          @default(false)
   sessions           Session[]
   posts              Post[]
   profile            Profile?
+  paymentHistory     PaymentCheck[]
 }
 
 model Profile {
@@ -77,3 +79,65 @@ model Post {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
+
+model PaymentCheck {
+  paymentId String   @id @db.Uuid
+  createdAt DateTime @default(now())
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String  @db.Uuid
+}
+
+//-----------------------------------------------------------------------------------------------------
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+// enum PaymentType {
+//   ONE_TIME
+//   SUBSCRIPTION
+// }
+
+model Payment {
+  id       String        @id @default(cuid())
+  userId   String
+  //user                    User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  //type                    PaymentType   @default(ONE_TIME)
+  status   PaymentStatus @default(PENDING)
+  amount   Int // сумма в центах
+  currency String        @default("usd")
+
+  stripeCheckoutSessionId String  @unique
+  stripePaymentIntentId   String? @unique
+
+  // Длительность доступа, купленная в рамках этого платежа
+  accessDurationDays Int @default(30)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  paidAt    DateTime?
+  //@@index([userId, createdAt])
+  //@@index([userId, status])
+}
+
+model StripeWebhookEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+}
+
+// model UserAccess {
+//   id          String       @id @default(cuid())
+//   userId      String       @unique
+//   user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+//
+//   source      AccessSource
+//   startsAt    DateTime
+//   expiresAt   DateTime
+//
+//   createdAt   DateTime     @default(now())
+//   updatedAt   DateTime     @updatedAt
+// }

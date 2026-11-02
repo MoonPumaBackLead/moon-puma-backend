@@ -142,6 +142,10 @@ export class UsersRepository {
     });
   }
 
+  grantSubscription(id: string) {
+    return this.prisma.user.update({ where: { id }, data: { isSubed: true } });
+  }
+
   // findAll() {
   //   return this.prisma.user.findMany();
   // }

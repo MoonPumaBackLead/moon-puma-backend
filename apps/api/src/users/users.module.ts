@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { UsersRepository } from './users.repository';
@@ -10,11 +10,23 @@ import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 import { SessionsRepository } from '@/apps/api/src/auth/sessions.repository';
 import { JwtAppModule } from '@/apps/api/src/auth/jwt/jwt-app.module';
 import { ApiRmqModule } from '@/apps/api/src/rabbitmq/rabbitmq.module';
+import { SubsController } from '@/apps/api/src/users/subscriptions/subs.controller';
+import { SubsService } from '@/apps/api/src/users/subscriptions/subs.service';
+import { PaymentHistoryRepository } from '@/apps/api/src/users/subscriptions/subs.repository';
 
 @Module({
-  controllers: [UsersController],
-  providers: [UsersService, UsersRepository, ProfilesService, ProfilesRepository, PostsQueryRepo, SessionsRepository],
-  imports: [PrismaModule, ConfigModule, JwtAppModule, ApiRmqModule],
-  exports: [UsersRepository]
+  controllers: [UsersController, SubsController],
+  providers: [
+    UsersService,
+    UsersRepository,
+    ProfilesService,
+    ProfilesRepository,
+    PostsQueryRepo,
+    SessionsRepository,
+    SubsService,
+    PaymentHistoryRepository
+  ],
+  imports: [PrismaModule, ConfigModule, JwtAppModule, forwardRef(() => ApiRmqModule)], //TODO обратное обращение породило циклическую зависимость
+  exports: [UsersRepository, SubsService]
 })
 export class UsersModule {}
