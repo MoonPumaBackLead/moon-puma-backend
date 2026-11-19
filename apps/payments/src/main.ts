@@ -1,8 +1,8 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from '@/apps/files/src/app.module';
+import { PaymentsModule } from '@/apps/payments/src/payments.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { rawBody: true });
+  const app = await NestFactory.create(PaymentsModule, { rawBody: true });
   await app.listen(process.env.port ?? 3002);
 }
 
