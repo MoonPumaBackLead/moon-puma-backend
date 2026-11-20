@@ -26,7 +26,6 @@ export class PaymentService {
         status: 'PENDING',
 
         // Временно задаём уникальное значение.
-        // Ниже покажу, как лучше организовать создание Session.
         stripeCheckoutSessionId: `pending_${crypto.randomUUID()}`
       }
     });
@@ -47,9 +46,7 @@ export class PaymentService {
 
       return { url: session.url };
     } catch (error) {
-      // В production здесь нужно аккуратно обработать
-      // неопределённый результат запроса к Stripe:
-      // Session могла создаться, даже если ответ потерялся.
+      // обработка неопределённого результата запроса к Stripe на фронте
       throw error;
     }
   }

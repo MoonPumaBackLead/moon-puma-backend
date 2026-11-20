@@ -5,15 +5,11 @@ import { Payment } from '@/libs/prisma';
 import StripeConstructor from 'stripe';
 import Response = StripeConstructor.Response;
 import Session = StripeConstructor.Checkout.Session;
-import { PrismaService } from '@/apps/payments/src/prisma/prisma.service';
 
 @Injectable()
 export class StripeService implements PaymentsInterface {
   //TODO инициализация в модуле?
   private readonly stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
-
-
-  constructor(private readonly prismaService: PrismaService) {}
 
   async createCheckoutSession(payment: Payment): Promise<Response<Session>> {
     const session = await this.stripe.checkout.sessions.create(

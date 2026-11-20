@@ -1,8 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import { ConfigService } from '@nestjs/config';
-//TODO import из api?
-import { SubsService } from '@/apps/api/src/users/subscriptions/subs.service';
 
 @Injectable()
 export class PaymentRmqService {
@@ -11,9 +9,7 @@ export class PaymentRmqService {
 
   constructor(
     private readonly amqpConnection: AmqpConnection,
-    private configService: ConfigService,
-    //TODO import из api?
-    // private readonly subsService: SubsService
+    private configService: ConfigService
   ) {
     this.exchange = this.configService.getOrThrow<string>('RMQ_EXCHANGE_NAME');
   }
