@@ -1,8 +1,8 @@
 import { Inject, Injectable, InternalServerErrorException } from '@nestjs/common';
-import { PrismaService } from '@/apps/api/src/prisma/prisma.service';
 import { PAYMENT_SERVICE, type PaymentsInterface } from '@/apps/payments/src/adapters/payments.interface';
 import Stripe from 'stripe';
 import { PaymentRmqService } from '@/apps/payments/src/rabbitmq/payments.rmq-service';
+import { PrismaService } from '@/apps/payments/src/prisma/prisma.service';
 
 @Injectable()
 export class PaymentService {
