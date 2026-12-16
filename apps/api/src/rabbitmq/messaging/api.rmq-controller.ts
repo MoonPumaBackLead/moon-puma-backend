@@ -12,6 +12,7 @@ export class ApiRmqController {
   @RabbitSubscribe({
     name: 'succeededPayment'
   })
+  //здесь нужна гарантированная идемпотетная доставка
   public async grantSubscription(userId: string, paymentId: string): Promise<void> {
     await this.subsService.activateSubscription(userId, paymentId);
   }
