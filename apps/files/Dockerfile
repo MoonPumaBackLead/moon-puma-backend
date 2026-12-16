@@ -7,7 +7,8 @@ ARG port
 ENV PORT=$port
 USER node
 
-WORKDIR /home/app
+RUN mkdir -p /home/node
+WORKDIR /home/node
 COPY --chown=node package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
 
@@ -23,12 +24,12 @@ ENV PORT=$port
 USER node
 WORKDIR /app
 
-COPY --chown=node --from=builder /home/app/node_modules ./node_modules
-COPY --chown=node --from=builder /home/app/dist/apps/files ./dist
-COPY --chown=node --from=builder /home/app/package.json ./
+COPY --chown=node --from=builder /home/node/node_modules ./node_modules
+COPY --chown=node --from=builder /home/node/dist/apps/files ./dist
+COPY --chown=node --from=builder /home/node/package.json ./
 
 EXPOSE ${PORT}
-CMD node /app/dist/main.js
+CMD ["node", "dist/main.js"]
 
 
 
