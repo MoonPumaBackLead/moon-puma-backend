@@ -3,6 +3,11 @@
 
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
+enum ProfileType {
+  Personal
+  Business
+}
+
 generator client {
   provider     = "prisma-client-js"
   output       = "../prisma/generated/prisma"
@@ -31,9 +36,9 @@ model User {
 }
 
 model Profile {
-  id        String    @id @default(uuid()) @db.Uuid
-  userId    String    @unique @db.Uuid
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String      @id @default(uuid()) @db.Uuid
+  userId    String      @unique @db.Uuid
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   firstName String?
   lastName  String?
   birthDate DateTime?
@@ -41,6 +46,7 @@ model Profile {
   city      String?
   aboutMe   String?
   imageUrl  String?
+  profile   ProfileType @default(Personal)
 }
 
 model GoogleOAuth {
@@ -83,8 +89,8 @@ model Post {
 model PaymentCheck {
   paymentId String   @id @db.Uuid
   createdAt DateTime @default(now())
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userId    String  @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String   @db.Uuid
 }
 
 //-----------------------------------------------------------------------------------------------------
