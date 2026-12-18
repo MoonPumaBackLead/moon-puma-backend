@@ -13,7 +13,7 @@ export class PaymentService {
     private readonly rmqService: PaymentRmqService
   ) {}
 
-  async createCheckoutSession(userId: string) {
+  async createCheckoutSession(userId: string, renewal: boolean) {
     const amount = 999;
     const accessDurationDays = 30;
 
@@ -31,7 +31,7 @@ export class PaymentService {
     });
 
     try {
-      const session = await this.stripeService.createCheckoutSession(payment);
+      const session = await this.stripeService.createCheckoutSession(payment, renewal);
 
       await this.prisma.payment.update({
         where: { id: payment.id },

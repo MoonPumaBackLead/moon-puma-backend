@@ -1,4 +1,4 @@
-import { Prisma } from '@/libs/prisma';
+import { Prisma, ProfileType } from '@/libs/prisma';
 
 export class ProfileViewDto {
   userId: string;
@@ -11,6 +11,8 @@ export class ProfileViewDto {
   city: string | null;
   description: string | null;
   avatarLink: string | null;
+  subscriptionTier: ProfileType | null;
+  subscriptionExpiresAt: string | null;
 
   static toViewDto(profile: Prisma.ProfileGetPayload<{ include: { user: true } }>): ProfileViewDto {
     return {
@@ -23,7 +25,9 @@ export class ProfileViewDto {
       country: profile.country,
       city: profile.city,
       description: profile.aboutMe,
-      avatarLink: profile.imageUrl
+      avatarLink: profile.imageUrl,
+      subscriptionTier: profile.subscriptionTier,
+      subscriptionExpiresAt: profile.subscriptionExpiresAt?.toDateString() ?? null
     };
   }
 }

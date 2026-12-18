@@ -70,14 +70,14 @@ export class ApiRmqService {
     }
   }
 
-  public async createPaymentCommand(userId: string): Promise<RmqCommandResponse<string>> {
+  public async createPaymentCommand(userId: string, renewal: boolean): Promise<RmqCommandResponse<string>> {
     try {
       return this.amqpConnection.request({
         timeout: this.timeout,
         correlationId: uuid(),
         exchange: this.exchange,
         routingKey: this.configService.getOrThrow<string>('RMQ_CREATE_PAYMENT_ROUTING_KEY'),
-        payload: userId
+        payload: { userId, renewal }
       });
     } catch (error) {
       console.log('ERROR', error);

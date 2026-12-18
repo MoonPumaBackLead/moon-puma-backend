@@ -13,7 +13,8 @@ export class ApiRmqController {
     name: 'succeededPayment'
   })
   //здесь нужна гарантированная идемпотетная доставка
-  public async grantSubscription(userId: string, paymentId: string): Promise<void> {
-    await this.subsService.activateSubscription(userId, paymentId);
+  public async grantSubscription(payload: { userId: string; paymentId: string }): Promise<void> {
+    console.log('Payment acknowledged, user ID: ', payload.userId);
+    await this.subsService.activateSubscription(payload.userId, payload.paymentId);
   }
 }

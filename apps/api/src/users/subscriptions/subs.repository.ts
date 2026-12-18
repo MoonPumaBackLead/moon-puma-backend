@@ -9,7 +9,9 @@ export class PaymentHistoryRepository {
     return this.prisma.user.findUnique({ where: { id: userId }, include: { paymentHistory: true } });
   }
 
-  create(userId: string, paymentId: string) {
-    return this.prisma.paymentCheck.create({ data: { userId, paymentId } });
+  create(userId: string, paymentId: string, expAt: Date, recurring: boolean) {
+    return this.prisma.subscriptionHistory.create({
+      data: { userId, paymentId, expiresAt: expAt, type: recurring ? 'SUBSCRIPTION' : 'ONE_TIME' }
+    });
   }
 }

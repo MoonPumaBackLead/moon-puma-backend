@@ -10,16 +10,20 @@ export class PaymentsRmqController {
   @RabbitRPC({
     name: 'createPayment'
   })
-  public async createPayment(userId: string): Promise<RmqCommandResponse<string | null, { message: string }>> {
-    console.log('Creating Payment');
+  public async createPayment(payload: {
+    userId: string;
+    renewal: boolean;
+  }): Promise<RmqCommandResponse<string | null, { message: string }>> {
+    console.log(`Creating Payment`);
     try {
-      const { url } = { url: 'ura' }; //await this.paymentService.createCheckoutSession(userId);
+      const { url } = await this.paymentService.createCheckoutSession(payload.userId, payload.renewal);
       console.log('success');
       return {
         status: RmqResponseStatuses.SUCCESS,
         payload: url
       };
     } catch (error) {
+      console.log(error);
       return {
         status: RmqResponseStatuses.ERROR,
         payload: null,
