@@ -34,6 +34,7 @@ import { ProfileViewDto } from '@/apps/api/src/users/profiles/dto/user-profile-v
 import { Paginated } from '@/libs/shared-types/src';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 import { uploadPhotoForAvatarPipe } from '@/apps/api/src/posts/pipes/upload-photo-for-post.pipe';
+import { ProfileType } from '@/libs/prisma';
 
 const profileResponseSchema = {
   type: 'object',
@@ -47,7 +48,9 @@ const profileResponseSchema = {
     country: { type: 'string', nullable: true },
     city: { type: 'string', nullable: true },
     description: { type: 'string', nullable: true },
-    avatarLink: { type: 'string', nullable: true }
+    avatarLink: { type: 'string', nullable: true },
+    subscriptionTier: { type: 'string', enum: Object.values(ProfileType), nullable: true },
+    subscriptionExpiresAt: { type: 'string', format: 'date-time', nullable: true }
   }
 } as const;
 

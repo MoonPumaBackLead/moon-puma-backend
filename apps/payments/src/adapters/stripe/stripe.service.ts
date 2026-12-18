@@ -11,13 +11,14 @@ export class StripeService implements PaymentsInterface {
   //TODO инициализация в модуле?
   private readonly stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
 
-  async createCheckoutSession(payment: Payment): Promise<Response<Session>> {
+  async createCheckoutSession(payment: Payment, isAutoRenewed: boolean): Promise<Response<Session>> {
     const session = await this.stripe.checkout.sessions.create(
       {
         mode: 'payment',
         line_items: [
           {
             price_data: {
+              recurring: isAutoRenewed ? { interval: 'month' } : undefined,
               currency: 'usd',
               unit_amount: payment.amount,
               product_data: {

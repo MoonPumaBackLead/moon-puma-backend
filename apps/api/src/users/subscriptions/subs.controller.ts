@@ -1,9 +1,10 @@
 import { ApiCookieAuth, ApiOkResponse, ApiOperation, ApiTags, ApiUnauthorizedResponse } from '@nestjs/swagger';
-import { Controller, HttpCode, HttpStatus, InternalServerErrorException, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, InternalServerErrorException, Post } from '@nestjs/common';
 import { Auth } from '@/apps/api/src/auth/decorators/auth.decorator';
 import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
 import type { AuthUser } from '@/libs/shared-types';
 import { SubsService } from '@/apps/api/src/users/subscriptions/subs.service';
+import { CreatePaymentSessionDto } from '@/apps/api/src/users/subscriptions/dto/create-payment-session.dto';
 
 @ApiTags('subscriptions')
 @Controller('user/subscribe')
@@ -23,8 +24,8 @@ export class SubsController {
   @Auth()
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  async payForSub(@CurrentUser() user: AuthUser): Promise<string> {
-    const URL: string | null = await this.subsService.createPaymentSession(user.id);
+  async payForSub(@CurrentUser() user: AuthUser, @Body() { renewal }: CreatePaymentSessionDto): Promise<string> {
+    const URL: string | null = await this.subsService.createPaymentSession(user.id, renewal);
     if (!URL) {
       throw new InternalServerErrorException();
     }

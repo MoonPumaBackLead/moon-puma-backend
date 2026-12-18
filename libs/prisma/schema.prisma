@@ -20,19 +20,20 @@ datasource db {
 }
 
 model User {
-  id                 String            @id @default(uuid()) @db.Uuid
-  email              String            @unique
-  passwordHash       String?
-  login              String?
-  createdAt          DateTime          @default(now())
-  updatedAt          DateTime          @updatedAt
-  confirmationData   ConfirmationData?
-  googleAuthProvider GoogleOAuth?
-  isSubed            Boolean?          @default(false)
-  sessions           Session[]
-  posts              Post[]
-  profile            Profile?
-  paymentHistory     PaymentCheck[]
+  id                  String                @id @default(uuid()) @db.Uuid
+  email               String                @unique
+  passwordHash        String?
+  login               String?
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  confirmationData    ConfirmationData?
+  googleAuthProvider  GoogleOAuth?
+  isSubed             Boolean?              @default(false)
+  sessions            Session[]
+  posts               Post[]
+  profile             Profile?
+  paymentHistory      PaymentCheck[]
+  subscriptionHistory SubscriptionHistory[]
 }
 
 model Profile {
@@ -47,6 +48,9 @@ model Profile {
   aboutMe   String?
   imageUrl  String?
   profile   ProfileType @default(Personal)
+
+  subscriptionTier      ProfileType?
+  subscriptionExpiresAt DateTime?
 }
 
 model GoogleOAuth {
@@ -93,6 +97,19 @@ model PaymentCheck {
   userId    String   @db.Uuid
 }
 
+model SubscriptionHistory {
+  id        String           @id @default(uuid()) @db.Uuid
+  createdAt DateTime         @default(now())
+  expiresAt DateTime
+  paymentId String
+  type      SubscriptionType
+
+  userId String? @db.Uuid
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
 //-----------------------------------------------------------------------------------------------------
 
 enum PaymentStatus {
@@ -100,6 +117,11 @@ enum PaymentStatus {
   SUCCEEDED
   FAILED
   REFUNDED
+}
+
+enum SubscriptionType {
+  ONE_TIME
+  SUBSCRIPTION
 }
 
 // enum PaymentType {

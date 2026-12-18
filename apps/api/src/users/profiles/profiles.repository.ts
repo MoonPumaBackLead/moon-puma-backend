@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/apps/api/src/prisma/prisma.service';
-import { Prisma } from '@/libs/prisma';
+import { Prisma, ProfileType } from '@/libs/prisma';
+import { DateUtil } from '@/apps/api/src/common/utils/date.util';
 
 @Injectable()
 export class ProfilesRepository {
@@ -16,6 +17,20 @@ export class ProfilesRepository {
 
   async update(userId: string, data: Prisma.ProfileUpdateInput) {
     return this.prisma.profile.update({ where: { userId }, data });
+  }
+
+  async updateLastSubscription(userId: string, expiresAt: Date) {
+    const profile = await this.findById(userId);
+    if (!profile) {
+      throw new NotFoundException('User profile not found');
+    }
+    if (profile.subscriptionExpiresAt && DateUtil.isAfter(profile.subscriptionExpiresAt, expiresAt)) {
+      return profile;
+    }
+    return this.update(userId, {
+      subscriptionTier: ProfileType.Business,
+      subscriptionExpiresAt: expiresAt
+    });
   }
 
   async delete(id: string) {

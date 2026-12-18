@@ -15,7 +15,7 @@ export class PaymentsWebhookController {
     if (!signature) {
       throw new BadRequestException('Missing signature');
     }
-
+    console.log('Webhook triggered');
     let event: Stripe.Event;
 
     try {

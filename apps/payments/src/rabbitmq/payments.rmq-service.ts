@@ -20,8 +20,10 @@ export class PaymentRmqService {
       const published = await this.amqpConnection.publish(
         this.exchange,
         this.configService.getOrThrow<string>('RMQ_GRANT_SUB_ROUTING_KEY'),
-        userId,
-        paymentId
+        {
+          userId,
+          paymentId
+        }
       );
     } catch (error) {
       this.logger.error(
