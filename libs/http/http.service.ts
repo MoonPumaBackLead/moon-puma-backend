@@ -1,5 +1,6 @@
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { Injectable } from '@nestjs/common';
+import { AppLogger } from '@/libs/logger/app.logger';
 
 export interface CustomAxiosRequestConfig extends AxiosRequestConfig {
   enableLogging?: boolean;
@@ -7,6 +8,7 @@ export interface CustomAxiosRequestConfig extends AxiosRequestConfig {
 
 @Injectable()
 export class HttpService {
+  private readonly logger = new AppLogger(HttpService.name);
   private axiosInstance: AxiosInstance;
 
   constructor(private readonly options: CustomAxiosRequestConfig) {
@@ -19,12 +21,12 @@ export class HttpService {
   }
 
   private handleRequest(config: InternalAxiosRequestConfig): InternalAxiosRequestConfig {
-    console.info(`HTTP Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
+    this.logger.log(`HTTP Request: ${config.method?.toUpperCase()} ${config.baseURL}${config.url}`);
     return config;
   }
 
   private handleResponse(response: AxiosResponse): AxiosResponse {
-    console.info(
+    this.logger.log(
       `HTTP Response: ${response.status} ${response.config.method?.toUpperCase()} ${response.config.baseURL}${
         response.config.url
       }`
@@ -33,7 +35,7 @@ export class HttpService {
   }
 
   private handleErrorResponse(error: AxiosError): Promise<AxiosError> {
-    console.error(`HTTP Error: ${error.message}`, { error });
+    this.logger.error(`HTTP Error: ${error.message}`, error);
     return Promise.reject(error);
   }
 

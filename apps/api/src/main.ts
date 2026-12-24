@@ -6,6 +6,9 @@ import cookieParser from 'cookie-parser';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { HttpExceptionFilter } from './filters';
 import { IS_DEV_MODE } from '@/libs/shared/env';
+import { AppLogger } from '@/libs/logger/app.logger';
+
+const logger = new AppLogger('Bootstrap');
 
 const getProdCorsSettings = (corsOrigin: string) => ({
   origin: corsOrigin,
@@ -19,7 +22,7 @@ const getDevCorsSettings = () => ({
 });
 
 async function bootstrap() {
-  // console.log("ENVS", process.env);
+  // logger.debug(`ENVS: ${JSON.stringify(process.env)}`);
   const app = await NestFactory.create(AppModule);
   const config = app.get(ConfigService);
   const port = process?.env?.PORT ?? config.getOrThrow<number>('API_PORT', 3001);
@@ -28,7 +31,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix(prefix ?? 'api/v1');
   app.use(cookieParser());
-  //TODO унести в env
+  // TODO: унести в env
   app.enableCors(IS_DEV_MODE ? getDevCorsSettings() : getProdCorsSettings('https://front.moonpuma.site'));
   app.useGlobalPipes(
     new ValidationPipe({
@@ -53,11 +56,10 @@ async function bootstrap() {
   });
 
   await app.listen(port);
-  console.log(`API listening on http://localhost:${port}/${prefix}`);
+  logger.log(`API listening on http://localhost:${port}/${prefix}`);
 }
 
-try {
-  bootstrap();
-} catch (error) {
-  console.error('ERROR:', error);
-}
+bootstrap().catch((error) => {
+  logger.error('Bootstrap failed', error);
+  process.exit(1);
+});
