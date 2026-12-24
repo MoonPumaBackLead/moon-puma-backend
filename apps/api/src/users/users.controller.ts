@@ -8,19 +8,9 @@ import {
   Post,
   Query,
   UploadedFile,
-  UseInterceptors,
+  UseInterceptors
 } from '@nestjs/common';
-import {
-  ApiBadRequestResponse, ApiBody, ApiConsumes,
-  ApiCookieAuth,
-  ApiNotFoundResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiQuery,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 import { ProfilesService } from '@/apps/api/src/users/profiles/profiles.service';
 import { UpdateProfileDto } from '@/apps/api/src/users/profiles/dto/update-profile.dto';
 import { CurrentUser } from '@/apps/api/src/common/decorators/current-user.decorator';
@@ -35,21 +25,7 @@ import { Paginated } from '@/libs/shared-types/src';
 import { PostsQueryRepo } from '@/apps/api/src/posts/posts.queryRepo';
 import { uploadPhotoForAvatarPipe } from '@/apps/api/src/posts/pipes/upload-photo-for-post.pipe';
 
-const profileResponseSchema = {
-  type: 'object',
-  properties: {
-    userId: { type: 'string', format: 'uuid' },
-    login: { type: 'string' },
-    email: { type: 'string', format: 'isEmail' },
-    firstName: { type: 'string', nullable: true },
-    lastName: { type: 'string', nullable: true },
-    birthDate: { type: 'string', format: 'date-time', nullable: true },
-    country: { type: 'string', nullable: true },
-    city: { type: 'string', nullable: true },
-    description: { type: 'string', nullable: true },
-    avatarLink: { type: 'string', nullable: true }
-  }
-} as const;
+import { MeDocs, GetProfileDocs, GetUserPostsDocs } from './users.swagger';
 
 @ApiTags('user')
 @Controller('user')
@@ -60,17 +36,7 @@ export class UsersController {
     private readonly postsQueryRepo: PostsQueryRepo
   ) {}
 
-  @ApiCookieAuth('access_token')
-  @ApiOperation({
-    summary: 'Профиль текущего пользователя',
-    description: 'Возвращает данные авторизованного пользователя по access_token.'
-  })
-  @ApiOkResponse({
-    description: 'Данные текущего пользователя.',
-    schema: profileResponseSchema
-  })
-  @ApiUnauthorizedResponse({ description: 'Отсутствует или недействителен access_token.' })
-  @Auth()
+  @MeDocs()
   @Get('me')
   async me(@CurrentUser() user: AuthUser): Promise<ProfileViewDto> {
     const profile = await this.profileRepository.findById(user.id);
@@ -80,17 +46,7 @@ export class UsersController {
     return ProfileViewDto.toViewDto(profile);
   }
 
-  @ApiOperation({
-    summary: 'Профиль выбранного пользователь',
-    description: 'Возвращает данные пользователя по ID из параметров.'
-  })
-  @ApiParam({ name: 'userId' })
-  @ApiOkResponse({
-    description: 'Данные пользователя.',
-    schema: profileResponseSchema
-  })
-  @ApiBadRequestResponse({ description: 'Неверный формат userId.' })
-  @ApiNotFoundResponse({ description: 'Пользовать с предоставленным ID не найден.' })
+  @GetProfileDocs()
   @Get('/:userId')
   async getProfile(@Param() { userId }: UserId): Promise<ProfileViewDto> {
     const profile = await this.profileRepository.findById(userId);
@@ -123,17 +79,9 @@ export class UsersController {
     return this.profileService.deleteAvatar(user.id);
   }
 
-
-  @ApiOperation({
-    summary: 'Получение постов выбранного пользователя',
-    description: 'Выдает 8(по умолчанию) постов принадлежащих пользователю с ID из URL'
-  })
-  @ApiParam({ name: 'userId' })
-  @ApiQuery({ name: 'page' })
-  @ApiOkResponse({ description: 'Возвращает список постов с пагинацией' })
+  @GetUserPostsDocs()
   @Get('/:userId/posts')
   async getPostsOfUser(@Param() { userId }: UserId, @Query() { page }: PageNumber): Promise<Paginated<ViewPostDto>> {
     return await this.postsQueryRepo.findMany(page, userId);
   }
-
 }
