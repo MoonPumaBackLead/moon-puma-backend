@@ -1,12 +1,13 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { randomUUID as uuid } from 'crypto';
 import { ConfigService } from '@nestjs/config';
 import { RmqCommandResponse, RmqResponseStatuses, UploadAvatarPayload } from '@/libs/rmq/interfaces';
+import { AppLogger } from '@/libs/logger/app.logger';
 
 @Injectable()
 export class ApiRmqService {
-  private readonly logger = new Logger(ApiRmqService.name);
+  private readonly logger = new AppLogger(ApiRmqService.name);
   private readonly exchange: string;
   private readonly timeout: number;
 
@@ -20,7 +21,7 @@ export class ApiRmqService {
 
   public async uploadAvatarCommand(payload: UploadAvatarPayload): Promise<RmqCommandResponse<string>> {
     try {
-      return this.amqpConnection.request({
+      return await this.amqpConnection.request({
         timeout: this.timeout,
         correlationId: uuid(),
         exchange: this.exchange,
@@ -28,7 +29,10 @@ export class ApiRmqService {
         payload
       });
     } catch (error) {
-      console.log('ERROR', error);
+      this.logger.error(
+        `Failed to execute upload.avatar command for file=${payload.file.originalname}, currentImageUrl=${payload.currentImageUrl}`,
+        error
+      );
       return {
         status: RmqResponseStatuses.ERROR,
         payload: error
@@ -38,7 +42,6 @@ export class ApiRmqService {
 
   public async uploadImagesCommand(files: Express.Multer.File[]): Promise<RmqCommandResponse<string[]>> {
     try {
-      debugger;
       return await this.amqpConnection.request({
         timeout: this.timeout,
         correlationId: uuid(),
@@ -46,10 +49,11 @@ export class ApiRmqService {
         routingKey: this.configService.getOrThrow<string>('RMQ_UPLOAD_IMAGES_ROUTING_KEY'),
         payload: files
       });
-      debugger;
     } catch (error) {
-      debugger;
-      console.log('ERROR', error);
+      this.logger.error(
+        `Failed to execute upload.images command for files=${files.map((f) => f.originalname).join(', ')}`,
+        error
+      );
       return {
         status: RmqResponseStatuses.ERROR,
         payload: error
@@ -59,8 +63,8 @@ export class ApiRmqService {
 
   public async removeImagesEvent(itemsForDelete: string[]): Promise<void> {
     try {
-      //TODO проверить,протестировать, нужен ли ответ published?
-      const published = await this.amqpConnection.publish(
+      // TODO: проверить, протестировать, нужен ли ответ published?
+      await this.amqpConnection.publish(
         this.exchange,
         this.configService.getOrThrow<string>('RMQ_DELETE_IMAGES_ROUTING_KEY'),
         itemsForDelete
@@ -72,7 +76,7 @@ export class ApiRmqService {
 
   public async createPaymentCommand(userId: string): Promise<RmqCommandResponse<string>> {
     try {
-      return this.amqpConnection.request({
+      return await this.amqpConnection.request({
         timeout: this.timeout,
         correlationId: uuid(),
         exchange: this.exchange,
@@ -80,7 +84,7 @@ export class ApiRmqService {
         payload: userId
       });
     } catch (error) {
-      console.log('ERROR', error);
+      this.logger.error(`Failed to execute create.payment command for userId=${userId}`, error);
       return {
         status: RmqResponseStatuses.ERROR,
         payload: error
